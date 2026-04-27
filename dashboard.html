@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Rhoea Financial Core — Modül Seçimi"/>
+  <title>Rhoea — Panel</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --base:        #020617;
+      --surface:     #0f172a;
+      --surface-mid: #1e293b;
+      --border:      #1e293b;
+      --border-dim:  rgba(70,69,84,0.3);
+      --text:        #f8fafc;
+      --text-muted:  #94a3b8;
+      --text-dim:    #64748b;
+      --primary:     #6366f1;
+      --primary-pale:#c0c1ff;
+      --success:     #10b981;
+      --radius:      4px;
+      --font:        'Manrope', system-ui, sans-serif;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--base);
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 32px;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+    .logout-btn:hover { background: var(--surface-mid); color: var(--text); }
+    .logout-btn .material-symbols-outlined { font-size: 18px; color: var(--primary); }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px;
+    }
+
+    /* ── Hero text ── */
+    .hero {
+      text-align: center;
+      max-width: 640px;
+      margin-bottom: 64px;
+    }
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary-pale);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; max-width: 400px; }
+      .hero h1 { font-size: 28px; }
+    }
+
+    /* ── Card base ── */
+    .mod-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 380px;
+      transition: background 0.2s, border-color 0.2s, filter 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* active card */
+    .mod-card.active {
+      border-color: var(--primary);
+      cursor: pointer;
+    }
+    .mod-card.active:hover {
+      background: var(--surface-mid);
+    }
+
+    /* locked card */
+    .mod-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.6);
+      cursor: default;
+      pointer-events: none;
+    }
+    .mod-card.locked:hover {
+      filter: grayscale(0);
+      opacity: 0.7;
+    }
+
+    /* ── Badge ── */
+    .badge {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge.active  { background: var(--primary); color: #fff; }
+    .badge.soon    { background: var(--surface-mid); color: var(--text-dim); border: 1px solid var(--border); }
+
+    /* ── Icon box ── */
+    .icon-box {
+      width: 60px; height: 60px;
+      background: #0a0f1e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+    .mod-card.active:hover .icon-box { border-color: var(--primary); }
+    .icon-box .material-symbols-outlined { font-size: 28px; }
+    .icon-active  { color: var(--primary); }
+    .icon-locked  { color: var(--text-dim); }
+
+    /* ── Card text ── */
+    .mod-title {
+      font-size: 28px; font-weight: 700;
+      letter-spacing: -0.01em; line-height: 1.2;
+      color: var(--text); margin-bottom: 10px;
+    }
+    .mod-desc {
+      font-size: 14px; color: var(--text-muted); line-height: 1.6;
+    }
+
+    /* ── CTA ── */
+    .mod-cta {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 32px;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .mod-cta.cta-active { color: var(--primary); }
+    .mod-cta.cta-locked { color: var(--text-dim); }
+    .mod-cta .material-symbols-outlined { font-size: 16px; }
+
+    /* ── Ambient background glows ── */
+    .glow {
+      position: fixed; pointer-events: none; z-index: -1; border-radius: 50%;
+      filter: blur(120px); opacity: 0.12;
+    }
+    .glow-l { top: -10%; left: -10%; width: 40%; height: 40%; background: #6366f1; }
+    .glow-r { bottom: -10%; right: -10%; width: 40%; height: 40%; background: #4f46e5; }
+  </style>
+</head>
+
+<body>
+  <div class="glow glow-l"></div>
+  <div class="glow glow-r"></div>
+
+  <!-- Header -->
+  <header>
+    <span class="brand">Rhoea</span>
+    <a href="index.html" class="logout-btn">
+      <span class="material-symbols-outlined">logout</span>
+      Çıkış Yap
+    </a>
+  </header>
+
+  <!-- Main -->
+  <main>
+    <div class="hero">
+      <p class="hero-label" id="hero-welcome">Hoş geldiniz</p>
+      <h1>Modülünüzü Seçin</h1>
+      <p>Terminal ortamlarınıza ve finansal araçlarınıza tek merkezden erişin.</p>
+    </div>
+
+    <div class="grid">
+
+      <!-- Muhasebe — Active -->
+      <!-- Muhasebe — Active -->
+      <a href="muhasebe.html" class="mod-card active">
+        <span class="badge active">Aktif</span>
+        <div>
+          <div class="icon-box">
+            <span class="material-symbols-outlined icon-active">account_balance</span>
+          </div>
+          <div class="mod-title">Muhasebe</div>
+          <div class="mod-desc">İleri düzey cari takibi, rapor desteği, yapay zeka ve daha fazlası.</div>
+        </div>
+        <div class="mod-cta cta-active">
+          <span>Modüle Gir</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </div>
+      </a>
+
+      <!-- Makro — Bakımda -->
+      <div class="mod-card locked">
+        <span class="badge soon">Bakımda</span>
+        <div>
+          <div class="icon-box">
+            <span class="material-symbols-outlined icon-locked">monitoring</span>
+          </div>
+          <div class="mod-title">Makro</div>
+          <div class="mod-desc">Çünkü daha iyisi sınırsız — makro, Rhoea güvencesi ile.</div>
+        </div>
+        <div class="mod-cta cta-locked">
+          <span>Bakımda</span>
+          <span class="material-symbols-outlined">construction</span>
+        </div>
+      </div>
+
+      <!-- Fatura — Bakımda -->
+      <div class="mod-card locked">
+        <span class="badge soon">Bakımda</span>
+        <div>
+          <div class="icon-box">
+            <span class="material-symbols-outlined icon-locked">receipt_long</span>
+          </div>
+          <div class="mod-title">Fatura</div>
+          <div class="mod-desc">ERP kalktı ayağa — Rhoea Oto Fatura Sistemi şu an bakımda, çok yakında geri dönüyor.</div>
+        </div>
+        <div class="mod-cta cta-locked">
+          <span>Bakımda</span>
+          <span class="material-symbols-outlined">construction</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</body>
+<script>
+  const u = sessionStorage.getItem('rhoeaUser') || 'admin';
+  document.getElementById('hero-welcome').textContent = 'Hoş geldiniz, ' + u;
+</script>
+</html>

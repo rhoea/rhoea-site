@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rhoea — Giriş Yap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --base:#020617; --surface:#0f172a; --border:#1e293b;
+      --border-focus:#6366f1; --border-error:#ef4444;
+      --text:#f8fafc; --text-muted:#94a3b8; --text-label:#64748b;
+      --primary:#6366f1; --success:#10b981; --radius:4px;
+      --font:'Manrope',system-ui,sans-serif;
+      --sp-xs:8px; --sp-sm:16px; --sp-md:24px; --sp-lg:40px; --sp-xl:64px;
+    }
+    html,body{height:100%;}
+    body{font-family:var(--font);font-size:16px;line-height:1.6;color:var(--text);background:var(--base);min-height:100%;display:flex;align-items:center;justify-content:center;padding:var(--sp-md);}
+    main{width:100%;max-width:420px;}
+    .logo{display:flex;justify-content:center;margin-bottom:var(--sp-xl);}
+    .logo-text{font-size:32px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;user-select:none;}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-lg);display:flex;flex-direction:column;gap:var(--sp-lg);transition:border-color 0.2s;}
+    .card.error-state{border-color:var(--border-error);}
+    @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}
+    .card.shake{animation:shake 0.45s ease;}
+    .card-header h1{font-size:24px;font-weight:600;letter-spacing:-0.01em;margin-bottom:6px;}
+    .card-header p{font-size:14px;color:var(--text-muted);}
+    form{display:flex;flex-direction:column;gap:var(--sp-md);}
+    .field{display:flex;flex-direction:column;gap:var(--sp-xs);}
+    label{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-label);}
+    .input-wrap{position:relative;}
+    input[type="text"],input[type="password"],input[type="email"],input[type="number"]{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:15px;padding:var(--sp-xs) var(--sp-sm);outline:none;transition:border-color 0.15s;-webkit-appearance:none;}
+    input::placeholder{color:var(--text-label);opacity:0.45;}
+    input:focus{border-color:var(--border-focus);}
+    input.has-icon{padding-right:44px;}
+    input.err{border-color:var(--border-error)!important;}
+    #otp-input{font-size:28px;font-weight:700;letter-spacing:0.3em;text-align:center;padding:14px var(--sp-sm);}
+    .eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-label);cursor:pointer;font-size:18px;display:flex;align-items:center;padding:0;}
+    .btn{width:100%;border:none;border-radius:var(--radius);font-family:var(--font);font-size:15px;font-weight:600;padding:var(--sp-xs) var(--sp-sm);cursor:pointer;transition:opacity 0.15s;margin-top:4px;}
+    .btn-primary{background:var(--primary);color:#fff;}
+    .btn-primary:hover{opacity:0.88;}
+    .btn-primary:disabled{opacity:0.45;cursor:not-allowed;}
+    .btn-ghost{background:none;color:var(--primary);border:1px solid var(--border);}
+    .btn-ghost:hover{background:rgba(99,102,241,0.08);}
+    .alert{display:none;font-size:13px;border-radius:var(--radius);padding:10px 14px;text-align:center;}
+    .alert.error{color:#fca5a5;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);}
+    .alert.show{display:block;}
+    .countdown-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+    .ring-wrap{position:relative;width:72px;height:72px;}
+    .ring-wrap svg{transform:rotate(-90deg);}
+    .ring-wrap circle{fill:none;stroke-width:4;}
+    .ring-bg{stroke:var(--border);}
+    .ring-fill{stroke:var(--primary);stroke-linecap:round;stroke-dasharray:201;transition:stroke-dashoffset 1s linear,stroke 0.3s;}
+    .ring-fill.urgent{stroke:#ef4444;}
+    .ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;}
+    .ring-label{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-label);}
+    .link-btn{background:none;border:none;color:var(--primary);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;padding:0;}
+    .resend-btn{background:none;border:none;color:var(--primary);font-family:var(--font);font-size:13px;cursor:pointer;text-decoration:underline;display:none;}
+    .resend-btn.show{display:inline;}
+    .screen{display:none;}
+    .screen.active{display:flex;flex-direction:column;gap:var(--sp-lg);}
+    .basvuru-item{border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:8px;}
+    .basvuru-no{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-label);margin-bottom:6px;}
+    .basvuru-name{font-size:16px;font-weight:700;margin-bottom:2px;}
+    .basvuru-email{font-size:13px;color:var(--text-muted);margin-bottom:10px;}
+    .durum{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;}
+    .d-g{background:rgba(59,130,246,0.15);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);}
+    .d-i{background:rgba(234,179,8,0.15);color:#fde047;border:1px solid rgba(234,179,8,0.3);}
+    .d-o{background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3);}
+    .d-r{background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);}
+    .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(16px);background:#0f172a;border:1px solid #10b981;border-radius:var(--radius);padding:12px 28px;font-size:13px;font-weight:600;color:#10b981;opacity:0;pointer-events:none;transition:opacity 0.35s,transform 0.35s;z-index:999;white-space:nowrap;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    .status{margin-top:var(--sp-lg);display:flex;justify-content:center;align-items:center;gap:8px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 3s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+    .status-text{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-label);}
+    @media(max-width:440px){.card{padding:var(--sp-md);}.logo{margin-bottom:var(--sp-lg);}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo"><span class="logo-text">Rhoea</span></div>
+    <div class="card" id="main-card">
+
+      <!-- Giriş -->
+      <div class="screen active" id="screen-login">
+        <div class="card-header"><h1>Giriş Yap</h1><p>Terminale erişmek için kimlik bilgilerinizi girin.</p></div>
+        <form id="login-form" novalidate>
+          <div class="alert error" id="login-err">Kullanıcı adı veya şifre hatalı.</div>
+          <div class="field">
+            <label for="l-user">Kullanıcı Adı</label>
+            <input id="l-user" type="text" placeholder="rhoea" autocomplete="username" autocapitalize="none" spellcheck="false"/>
+          </div>
+          <div class="field">
+            <label for="l-pass">Şifre</label>
+            <div class="input-wrap">
+              <input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" class="has-icon"/>
+              <button class="eye-btn" type="button" onclick="toggleEye('l-pass')">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" id="login-btn">Giriş Yap</button>
+          <div style="text-align:center;margin-top:-8px;display:flex;justify-content:center;gap:16px;">
+            <button type="button" class="link-btn" onclick="showScreen('screen-register')">Kayıt Ol</button>
+            <button type="button" class="link-btn" onclick="showBasvurularim()">Başvurularım</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Kayıt Ol -->
+      <div class="screen" id="screen-register">
+        <div class="card-header"><h1>Kayıt Ol</h1><p>Bilgilerinizi girin. Yönetici onayından sonra sisteme erişebilirsiniz.</p></div>
+        <form id="reg-form" novalidate>
+          <div class="alert error" id="reg-err"></div>
+          <div class="field">
+            <label for="r-user">Kullanıcı Adı</label>
+            <input id="r-user" type="text" placeholder="kullanici_adi" autocapitalize="none" spellcheck="false"/>
+          </div>
+          <div class="field">
+            <label for="r-email">E-posta</label>
+            <input id="r-email" type="email" placeholder="ornek@email.com"/>
+          </div>
+          <div class="field">
+            <label for="r-pass">Şifre</label>
+            <div class="input-wrap">
+              <input id="r-pass" type="password" placeholder="••••••••" class="has-icon"/>
+              <button class="eye-btn" type="button" onclick="toggleEye('r-pass')">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" id="reg-btn">Başvuru Gönder</button>
+          <div style="text-align:center;margin-top:-8px;">
+            <button type="button" class="link-btn" onclick="showScreen('screen-login')">← Geri dön</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- OTP -->
+      <div class="screen" id="screen-otp">
+        <div class="card-header"><h1>Doğrulama Kodu</h1><p id="otp-desc">E-posta adresinize 6 haneli kod gönderildi.</p></div>
+        <div class="countdown-wrap">
+          <div class="ring-wrap">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle class="ring-bg" cx="36" cy="36" r="32"/>
+              <circle class="ring-fill" id="otp-ring" cx="36" cy="36" r="32"/>
+            </svg>
+            <div class="ring-num" id="otp-num">100</div>
+          </div>
+          <div class="ring-label">saniye kaldı</div>
+          <button class="resend-btn" id="resend-btn" onclick="resendOTP()">Yeni kod gönder</button>
+        </div>
+        <form id="otp-form" novalidate>
+          <div class="alert error" id="otp-err">Kod hatalı. Tekrar deneyin.</div>
+          <div class="alert error" id="otp-exp" style="display:none">Süre doldu. Yeni kod isteyin.</div>
+          <div class="field">
+            <label>Doğrulama Kodu</label>
+            <input id="otp-input" type="number" placeholder="— — — — — —" inputmode="numeric" autocomplete="one-time-code"/>
+          </div>
+          <button class="btn btn-primary" type="submit" id="otp-btn">Doğrula</button>
+        </form>
+      </div>
+
+      <!-- Başvurularım -->
+      <div class="screen" id="screen-basvurularim">
+        <div class="card-header"><h1>Başvurularım</h1><p>Kayıt başvurularınızın durumunu buradan takip edebilirsiniz.</p></div>
+        <div id="basvuru-list"></div>
+        <button class="btn btn-ghost" onclick="showScreen('screen-login')">← Giriş sayfasına dön</button>
+      </div>
+
+    </div>
+    <div class="status"><div class="status-dot"></div><span class="status-text">Sistem Çalışıyor</span></div>
+  </main>
+  <div class="toast" id="toast">✓ Doğrulama başarılı — yönlendiriliyorsunuz</div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════════
+    // EmailJS Config — buraya kendi bilgilerini yaz
+    const EJS_PUBLIC_KEY   = 'Ldq_OuvK5ODs8BX-v';    // Account → Public Key
+    const EJS_SERVICE_ID   = 'service_62jinar';    // Email Services → Service ID
+    const EJS_TPL_OTP      = 'template_z9qs64p';  // OTP template ID
+    const EJS_TPL_NOTIFY   = 'template_bo37do4'; // Genel bildirim template ID
+    const ADMIN_EMAIL      = 'furkanrecepsekerci@gmail.com';
+    const OTP_SECONDS      = 100;
+    // ═══════════════════════════════════════════════════════════
+
+    emailjs.init(EJS_PUBLIC_KEY);
+
+    let otpCode = '', otpTimer = null, otpLeft = OTP_SECONDS, pendingUser = null, currentIP = '';
+
+    // Mail gönder
+    async function sendOTP(to, name, code) {
+        try {
+            await emailjs.send(EJS_SERVICE_ID, EJS_TPL_OTP, {
+                to_email: to, user_name: name,
+                otp_code: code, expire_sec: OTP_SECONDS
+            });
+        } catch(e) { console.error('OTP mail hatası:', e); }
+    }
+
+    async function sendNotify(to, name, baslik, mesaj) {
+        try {
+            await emailjs.send(EJS_SERVICE_ID, EJS_TPL_NOTIFY, {
+                to_email: to, user_name: name,
+                baslik: baslik, mesaj: mesaj
+            });
+        } catch(e) { console.error('Notify mail hatası:', e); }
+    }
+
+    // Helpers
+    function getUsers()    { return JSON.parse(localStorage.getItem('rhoeaUsers')) || []; }
+    function saveUsers(u)  { localStorage.setItem('rhoeaUsers', JSON.stringify(u)); }
+    function getPending()  { return JSON.parse(localStorage.getItem('rhoeaPendingRegs')) || []; }
+    function savePending(p){ localStorage.setItem('rhoeaPendingRegs', JSON.stringify(p)); }
+
+    function ensureAdmin() {
+        const u = getUsers();
+        if (!u.find(x => x.username === 'admin')) {
+            u.push({ id:1, username:'admin', password:'admin12', email:ADMIN_EMAIL,
+                     role:'admin', status:'active',
+                     permissions:{ mahkumlar:'all', kasalar:'all', hareketler:true, raporlar:true }});
+            saveUsers(u);
+        }
+    }
+    ensureAdmin();
+
+    async function getIP() {
+        try { const r = await fetch('https://api.ipify.org?format=json'); return (await r.json()).ip; }
+        catch { return 'unknown'; }
+    }
+
+    function shake() {
+        const c = document.getElementById('main-card');
+        c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+        c.addEventListener('animationend', () => c.classList.remove('shake'), {once:true});
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('main-card').classList.remove('error-state');
+    }
+
+    function toggleEye(inputId) {
+        const i = document.getElementById(inputId);
+        i.type = i.type === 'password' ? 'text' : 'password';
+    }
+
+    // Başvurularım
+    function showBasvurularim() {
+        const pending  = getPending();
+        const myRegs   = JSON.parse(localStorage.getItem('myRegistrations')) || [];
+        const list     = document.getElementById('basvuru-list');
+        if (myRegs.length === 0) {
+            list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:24px 0">Henüz başvurunuz yok.</p>';
+        } else {
+            list.innerHTML = myRegs.map(r => {
+                const cur  = pending.find(p => p.id === r.id);
+                const stat = cur ? cur.status : r.status;
+                const cls  = {pending:'d-g', inceleniyor:'d-i', approved:'d-o', rejected:'d-r'}[stat] || 'd-g';
+                const lbl  = {pending:'Gönderildi', inceleniyor:'İnceleniyor', approved:'Onaylandı', rejected:'Reddedildi'}[stat] || 'Gönderildi';
+                return `<div class="basvuru-item">
+                    <div class="basvuru-no">Başvuru #${r.no}</div>
+                    <div class="basvuru-name">${r.username}</div>
+                    <div class="basvuru-email">${r.email}</div>
+                    <span class="durum ${cls}">${lbl}</span>
+                </div>`;
+            }).join('');
+        }
+        showScreen('screen-basvurularim');
+    }
+
+    // GİRİŞ
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uname = document.getElementById('l-user').value.trim();
+        const pass  = document.getElementById('l-pass').value;
+        const err   = document.getElementById('login-err');
+        err.classList.remove('show'); err.textContent = 'Kullanıcı adı veya şifre hatalı.';
+        document.getElementById('main-card').classList.remove('error-state');
+        if (!uname || !pass) { err.classList.add('show'); shake(); return; }
+
+        const users = getUsers();
+        const user  = users.find(u => u.username === uname && u.password === pass);
+        if (!user) { err.classList.add('show'); document.getElementById('main-card').classList.add('error-state'); shake(); return; }
+        if (user.status !== 'active') {
+            err.textContent = 'Hesabınız henüz onaylanmamış.'; err.classList.add('show'); shake(); return;
+        }
+
+        pendingUser = user;
+        const btn = document.getElementById('login-btn');
+        btn.disabled = true; btn.textContent = 'Kontrol ediliyor…';
+
+        currentIP = await getIP();
+        const authKey  = 'rhoeaAuth_' + uname;
+        const authData = JSON.parse(localStorage.getItem(authKey) || '{}');
+        const sameIP   = authData.ip === currentIP;
+        const fresh    = (Date.now() - parseInt(authData.ts||'0')) < 12*60*60*1000;
+        const sameUser = !!authData.ip;
+
+        if (sameIP && fresh && sameUser) {
+            sessionStorage.setItem('rhoeaUser', uname);
+            localStorage.setItem('rhoeaUserPersist', uname);
+            document.getElementById('toast').classList.add('show');
+            setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+            return;
+        }
+
+        btn.textContent = 'Kod gönderiliyor…';
+        otpCode = String(Math.floor(100000 + Math.random() * 900000));
+        const toMail = user.role === 'admin' ? ADMIN_EMAIL : user.email;
+        document.getElementById('otp-desc').textContent = `${toMail} adresine 6 haneli doğrulama kodu gönderildi.`;
+
+        await sendOTP(toMail, user.username, otpCode);
+        if (EJS_PUBLIC_KEY === 'Ldq_OuvK5ODs8BX-v') console.warn('⚠️ TEST OTP:', otpCode);
+
+        btn.disabled = false; btn.textContent = 'Giriş Yap';
+        showScreen('screen-otp'); startCountdown();
+    });
+
+    // KAYIT
+    document.getElementById('reg-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uname = document.getElementById('r-user').value.trim();
+        const email = document.getElementById('r-email').value.trim();
+        const pass  = document.getElementById('r-pass').value;
+        const err   = document.getElementById('reg-err');
+        err.classList.remove('show'); err.textContent = '';
+
+        if (!uname || !email || !pass) { err.textContent = 'Tüm alanları doldurun.'; err.classList.add('show'); shake(); return; }
+        const users   = getUsers();
+        const pending = getPending();
+        if (users.find(u => u.username === uname)) { err.textContent = 'Bu kullanıcı adı zaten kullanılıyor.'; err.classList.add('show'); shake(); return; }
+        if (pending.find(p => p.username === uname && ['pending','inceleniyor'].includes(p.status))) { err.textContent = 'Bu kullanıcı adıyla zaten bekleyen talep var.'; err.classList.add('show'); shake(); return; }
+
+        const btn = document.getElementById('reg-btn');
+        btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+
+        const no     = (pending.length ? Math.max(...pending.map(x=>x.no||0)) : 0) + 1;
+        const newReg = { id:'r'+Date.now(), no, username:uname, email, password:pass, status:'pending', date:new Date().toLocaleDateString('tr-TR') };
+        pending.push(newReg); savePending(pending);
+
+        const myRegs = JSON.parse(localStorage.getItem('myRegistrations')) || [];
+        myRegs.push({ id:newReg.id, no, username:uname, email, status:'pending' });
+        localStorage.setItem('myRegistrations', JSON.stringify(myRegs));
+
+        await sendNotify(email, uname, 'Başvurunuz Alındı', 'Kayıt talebiniz başarıyla oluşturuldu. En kısa sürede incelenecek ve size bilgi verilecektir.');
+        if (EJS_PUBLIC_KEY === 'Ldq_OuvK5ODs8BX-v') console.warn('⚠️ TEST - Başvuru maili gönderildi:', email);
+
+        btn.disabled = false; btn.textContent = 'Başvuru Gönder';
+        showBasvurularim();
+    });
+
+    // OTP
+    document.getElementById('otp-input').addEventListener('input', function() {
+        if (this.value.length > 6) this.value = this.value.slice(0,6);
+        document.getElementById('otp-err').classList.remove('show');
+        this.classList.remove('err');
+    });
+
+    document.getElementById('otp-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('otp-input').value.trim();
+        if (val.length !== 6) { document.getElementById('otp-input').classList.add('err'); shake(); return; }
+        if (!otpCode) { document.getElementById('otp-exp').style.display='block'; shake(); return; }
+        if (val === otpCode) {
+            clearInterval(otpTimer);
+            sessionStorage.setItem('rhoeaUser', pendingUser.username);
+            sessionStorage.setItem('rhoeaIP', currentIP);
+            sessionStorage.setItem('rhoeaLastOTP', Date.now().toString());
+            document.getElementById('toast').classList.add('show');
+            startSessionTimer();
+            setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
+        } else {
+            document.getElementById('otp-err').classList.add('show');
+            document.getElementById('otp-input').classList.add('err');
+            shake();
+        }
+    });
+
+    function startCountdown() {
+        clearInterval(otpTimer); otpLeft = OTP_SECONDS;
+        document.getElementById('resend-btn').classList.remove('show');
+        document.getElementById('otp-exp').style.display = 'none';
+        document.getElementById('otp-btn').disabled = false;
+        document.getElementById('otp-input').disabled = false;
+        updateRing(OTP_SECONDS);
+        otpTimer = setInterval(() => {
+            otpLeft--; updateRing(otpLeft);
+            if (otpLeft <= 0) {
+                clearInterval(otpTimer); otpCode = '';
+                document.getElementById('otp-btn').disabled = true;
+                document.getElementById('otp-input').disabled = true;
+                document.getElementById('otp-exp').style.display = 'block';
+                document.getElementById('resend-btn').classList.add('show');
+            }
+        }, 1000);
+    }
+
+    function updateRing(left) {
+        const r = document.getElementById('otp-ring');
+        r.style.strokeDashoffset = 201 * (1 - left/OTP_SECONDS);
+        r.classList.toggle('urgent', left <= 20);
+        document.getElementById('otp-num').textContent = left;
+    }
+
+    async function resendOTP() {
+        const btn = document.getElementById('resend-btn');
+        btn.textContent = 'Gönderiliyor…';
+        otpCode = String(Math.floor(100000 + Math.random() * 900000));
+        const toMail = pendingUser?.role==='admin' ? ADMIN_EMAIL : (pendingUser?.email||ADMIN_EMAIL);
+        await sendOTP(toMail, pendingUser?.username||'', otpCode);
+        if (EJS_PUBLIC_KEY === 'Ldq_OuvK5ODs8BX-v') console.warn('⚠️ Yeni OTP:', otpCode);
+        document.getElementById('otp-input').value = '';
+        document.getElementById('otp-input').disabled = false;
+        document.getElementById('otp-btn').disabled = false;
+        document.getElementById('otp-exp').style.display = 'none';
+        btn.textContent = 'Yeni kod gönder';
+        startCountdown();
+    }
+
+    function startSessionTimer() {
+        setInterval(async () => {
+            const uname = sessionStorage.getItem('rhoeaUser');
+            if (!uname) return;
+            const user = getUsers().find(u => u.username === uname);
+            if (!user) return;
+            pendingUser = user;
+            otpCode = String(Math.floor(100000 + Math.random() * 900000));
+            const toMail = user.role==='admin' ? ADMIN_EMAIL : user.email;
+            await sendOTP(toMail, user.username, otpCode);
+            sessionStorage.setItem('rhoeaLastOTP', Date.now().toString());
+            document.getElementById('otp-desc').textContent = `Oturum yenileme: ${toMail} adresine yeni kod gönderildi.`;
+            showScreen('screen-otp'); startCountdown();
+        }, 12*60*60*1000);
+    }
+  </script>
+</body>
+</html>

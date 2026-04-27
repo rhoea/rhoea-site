@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rhoea_ a.ş - ERP Sistemi</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --andezit: #374151;
+            --dark-andezit: #1f2937;
+            --light-andezit: #4b5563;
+        }
+        body {
+            background-color: #111827;
+            color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar { background-color: var(--dark-andezit); transition: transform 0.3s ease; }
+        .card { background-color: var(--andezit); border: 1px solid var(--light-andezit); }
+        .btn-action { background-color: #10b981; transition: all 0.2s; }
+        .btn-action:hover { background-color: #059669; }
+        .modal-bg { background-color: rgba(0,0,0,0.85); backdrop-filter: blur(4px); }
+        .table-row:hover { background-color: var(--light-andezit); cursor: pointer; }
+        .stat-card { background: linear-gradient(135deg, #374151 0%, #1f2937 100%); border-left: 4px solid #10b981; }
+        .ai-glow { animation: glow 2s infinite alternate; border: 1px solid #8b5cf6; }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #8b5cf6; }
+            to { box-shadow: 0 0 15px #8b5cf6; }
+        }
+        input, select, textarea { color-scheme: dark; }
+        .error-shake { animation: shake 0.4s ease-in-out; border-color: #ef4444 !important; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar w-64 h-full fixed lg:static transform -translate-x-full lg:translate-x-0 z-50 shadow-2xl flex flex-col border-r border-gray-800">
+        <div class="p-6 text-xl font-bold border-b border-gray-700 text-white tracking-widest bg-gray-900">RHOEA_ ERP</div>
+        <div class="flex-1 overflow-y-auto">
+            <nav class="mt-4">
+                <a href="#" onclick="menuAction('home')" class="block py-3 px-6 hover:bg-gray-700 transition font-medium">🏠 Ana Sayfa</a>
+                
+                <div class="px-6 py-4 text-xs text-gray-500 uppercase font-bold tracking-wider">👤 Mahkümler</div>
+                <a href="#" onclick="menuAction('mahkumlar')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Mahkümler</a>
+                
+                <div class="px-6 py-4 text-xs text-gray-500 uppercase font-bold tracking-wider">💰 Kasalar / Kartlar</div>
+                <a href="#" onclick="menuAction('nakit-kasa')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Nakit Kasa</a>
+                <a href="#" onclick="menuAction('kredi-kartlari')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Kredi Kartları</a>
+                
+                <div class="px-6 py-4 text-xs text-gray-500 uppercase font-bold tracking-wider">📊 Hareketler</div>
+                <a href="#" onclick="menuAction('hareketler')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Tüm Hareketler</a>
+                
+                <div class="px-6 py-4 text-xs text-gray-500 uppercase font-bold tracking-wider">📄 Raporlar</div>
+                <a href="#" onclick="menuAction('raporlar')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Rapor Görüntüle</a>
+                <a href="#" onclick="menuAction('destek')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Destek Talepleri</a>
+                
+                <div id="sidebar-kullanici-section" class="px-6 py-4 text-xs text-gray-500 uppercase font-bold tracking-wider border-t border-gray-700 mt-4">👥 Kullanıcılar</div>
+                <a id="sidebar-kullanici-link" href="#" onclick="menuAction('kullanicilar')" class="block py-2 px-6 hover:bg-gray-700 pl-10 text-sm text-gray-400 hover:text-white transition">• Kullanıcı Yönetimi</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-y-auto bg-[#0f172a]">
+        <header class="h-16 flex items-center justify-between px-6 bg-gray-900 border-b border-gray-800 sticky top-0 z-40">
+            <div class="flex items-center">
+                <button onclick="toggleSidebar()" class="text-white p-2 border border-gray-700 rounded-md lg:hidden">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <span class="ml-4 font-bold text-gray-300 uppercase text-sm" id="page-title">Ana Sayfa</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="ai-status" class="hidden text-purple-400 text-xs font-bold animate-pulse">✨ AI İŞLENİYOR...</div>
+                <span id="header-username" class="text-xs font-black text-gray-400 uppercase tracking-widest hidden lg:block"></span>
+                <a href="dashboard.html" class="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-indigo-500 text-gray-300 hover:text-white px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-150" title="Panel'e Dön">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    Panel
+                </a>
+            </div>
+        </header>
+
+        <main class="p-4 lg:p-8">
+            <!-- Dashboard -->
+            <section id="page-home" class="page-content">
+                <div class="text-center mb-12">
+                    <h1 class="text-6xl font-black text-white mb-2 tracking-tighter">RHOEA_ A.Ş</h1>
+                    <p class="text-xl text-gray-400 italic font-light">Kurumsal Muhasebe Yönetim Sistemi</p>
+                </div>
+                <div id="admin-stats" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-10">
+                    <div class="stat-card p-6 rounded-2xl shadow-xl">
+                        <div class="text-gray-400 text-sm font-bold uppercase">Toplam Kasa Bakiyesi</div>
+                        <div id="dash-kasa-toplam" class="text-2xl font-black text-white">0.00 TL</div>
+                    </div>
+                    <div class="stat-card p-6 rounded-2xl shadow-xl border-l-orange-500">
+                        <div class="text-gray-400 text-sm font-bold uppercase">Toplam İşlem Sayısı</div>
+                        <div id="dash-islem-sayisi" class="text-2xl font-black text-white">0</div>
+                    </div>
+                    <div class="stat-card p-6 rounded-2xl shadow-xl border-l-blue-500">
+                        <div class="text-gray-400 text-sm font-bold uppercase">Toplam Mahkum</div>
+                        <div id="dash-mahkum-sayi" class="text-2xl font-black text-white">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-nakit-kasa" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-green-400">Nakit Kasa</h2>
+                </div>
+                <div id="list-nakit" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <section id="page-kredi-kartlari" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-400">Kredi Kartları</h2>
+                </div>
+                <div id="list-kartlar" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <section id="page-mahkumlar" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-400">Mahkum Carileri</h2>
+                    <button onclick="openCariModal('Mahkum')" id="btn-mahkum-ekle" class="btn-action px-4 py-2 rounded-lg font-bold uppercase text-xs">MAHKUM EKLE</button>
+                </div>
+                <div class="card rounded-xl overflow-hidden shadow-xl">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-800 text-xs uppercase text-gray-400">
+                            <tr><th class="p-4">Mahkum Adı</th><th class="p-4 text-right">Bakiye</th><th class="p-4 text-center">İşlem</th></tr>
+                        </thead>
+                        <tbody id="mahkum-list"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Hareket Grupları Listesi -->
+            <section id="page-hareketler" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase tracking-widest text-gray-400">Hareket Kayıtları</h2>
+                    <div class="flex gap-2">
+                        <button onclick="openAIModal()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg font-bold text-xs shadow-lg ai-glow">✨ AI MAHSUP</button>
+                        <button onclick="openHareketModal()" class="btn-action px-4 py-2 rounded-lg font-bold text-xs">YENİ HAREKET</button>
+                    </div>
+                </div>
+                <div class="card p-4 rounded-xl shadow-xl mb-4 flex flex-wrap gap-4 items-end">
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="text-[10px] text-gray-400 font-bold uppercase">Fiş No veya Başlık</label>
+                        <input type="text" id="hareket-arama" onkeyup="renderHareketGruplari()" placeholder="Fiş No / Başlık ara..." class="w-full bg-gray-800 p-2 text-sm rounded border border-gray-700 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="text-[10px] text-gray-400 font-bold uppercase">Tarih</label>
+                        <input type="date" id="hareket-tarih" onchange="renderHareketGruplari()" class="w-full bg-gray-800 p-2 text-sm rounded border border-gray-700 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="clearHareketFilter()" class="bg-gray-600 px-6 py-2 h-[38px] rounded font-bold text-xs hover:bg-gray-700">TEMİZLE</button>
+                    </div>
+                </div>
+                <div class="card rounded-xl overflow-hidden shadow-xl">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-800 text-xs uppercase text-gray-400">
+                            <tr>
+                                <th class="p-4 cursor-pointer hover:text-white" onclick="sortHareket('no')">No <span class="text-xl align-middle pl-1">↕️</span></th>
+                                <th class="p-4">Başlık</th>
+                                <th class="p-4 cursor-pointer hover:text-white" onclick="sortHareket('tarih')">Tarih <span class="text-xl align-middle pl-1">↕️</span></th>
+                                <th class="p-4 text-right">Toplam Borç/Alacak</th>
+                                <th class="p-4 text-center">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hareket-ozet-list"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Raporlar Sayfası -->
+    <section id="page-raporlar" class="page-content hidden absolute inset-0 z-[55] bg-[#0f172a] p-4 lg:p-8 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold uppercase tracking-widest text-purple-400">Raporlar</h2>
+            <div class="flex gap-2">
+                <button onclick="downloadRaporPDF()" class="text-xs bg-red-600 px-4 py-2 rounded-lg font-bold hover:bg-red-700">📄 PDF İNDİR</button>
+                <div id="pdf-mail-wrap" class="hidden flex gap-2 items-center">
+                    <input type="email" id="pdf-mail-input" placeholder="Mail adresi..." class="bg-gray-800 text-white text-xs p-2 rounded-lg border border-gray-700 focus:border-indigo-500 outline-none w-44">
+                    <button onclick="sendRaporPDFMail()" class="text-xs bg-indigo-600 px-3 py-2 rounded-lg font-bold hover:bg-indigo-700">📧 Maile Gönder</button>
+                </div>
+                <button onclick="menuAction('home')" class="text-xs bg-gray-600 px-4 py-2 rounded-lg font-bold hover:bg-gray-500">KAPAT</button>
+            </div>
+        </div>
+        <div class="card p-6 rounded-xl shadow-xl mb-6 flex flex-wrap gap-4">
+            <div class="flex-1 min-w-[150px]">
+                <label class="text-[10px] text-gray-400 font-bold uppercase">Başlangıç</label>
+                <input type="date" id="rapor-bas" class="w-full bg-gray-800 p-2 text-sm rounded border border-gray-700 focus:border-purple-500 outline-none">
+            </div>
+            <div class="flex-1 min-w-[150px]">
+                <label class="text-[10px] text-gray-400 font-bold uppercase">Bitiş</label>
+                <input type="date" id="rapor-bit" class="w-full bg-gray-800 p-2 text-sm rounded border border-gray-700 focus:border-purple-500 outline-none">
+            </div>
+            <div class="flex-1 min-w-[150px]">
+                <label class="text-[10px] text-gray-400 font-bold uppercase">Hesap / Cari <span class="text-[8px] opacity-70">(Çoklu Seçim)</span></label>
+                <div class="relative w-full select-none" id="rapor-cari-container">
+                    <div id="rapor-cari-btn" onclick="toggleRaporCariMenu()" class="w-full bg-gray-800 px-3 py-2 text-sm rounded border border-gray-700 focus:border-purple-500 cursor-pointer flex justify-between items-center text-gray-300 h-[38px]">
+                        <span id="rapor-cari-text" class="truncate">Tümü (Seçim Yok)</span>
+                        <span class="text-[10px]">▼</span>
+                    </div>
+                    <div id="rapor-cari-menu" class="hidden absolute left-0 right-0 top-full mt-1 bg-gray-800 border border-gray-700 rounded shadow-2xl z-[60] max-h-48 overflow-y-auto scrollbar-thin">
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1 min-w-[150px]">
+                <label class="text-[10px] text-gray-400 font-bold uppercase">Yön</label>
+                <select id="rapor-yon" class="w-full bg-gray-800 p-2 text-sm rounded border border-gray-700 focus:border-purple-500 outline-none">
+                    <option value="">Tümü</option>
+                    <option value="borc">+ (Borç / Giriş)</option>
+                    <option value="alacak">- (Alacak / Çıkış)</option>
+                </select>
+            </div>
+            <div class="flex items-end gap-2">
+                <button onclick="getirRapor()" class="bg-purple-600 px-6 py-2 h-[38px] rounded font-bold text-xs hover:bg-purple-700">FİLTRELE</button>
+                <button onclick="clearRaporFilter()" class="bg-gray-600 px-4 py-2 h-[38px] rounded font-bold text-xs hover:bg-gray-700">TEMİZLE</button>
+            </div>
+        </div>
+        
+        <div class="card rounded-xl overflow-hidden shadow-xl">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-800 text-xs uppercase text-gray-400">
+                    <tr>
+                        <th class="p-4 cursor-pointer hover:text-white" onclick="sortRapor('tarih')">Tarih <span class="text-xl align-middle pl-1">↕️</span></th>
+                        <th class="p-4 cursor-pointer hover:text-white" onclick="sortRapor('fişNo')">Fiş / Açıklama <span class="text-xl align-middle pl-1">↕️</span></th>
+                        <th class="p-4">Hesap / Cari</th>
+                        <th class="p-4 text-right text-green-400">Borç (+)</th>
+                        <th class="p-4 text-right text-red-400">Alacak (-)</th>
+                        <th class="p-4 text-right text-blue-400">Bakiye</th>
+                    </tr>
+                </thead>
+                <tbody id="rapor-list">
+                    <tr><td colspan="6" class="p-4 text-center text-gray-500">Filtreleme yapın...</td></tr>
+                </tbody>
+                <tfoot>
+                    <tr class="bg-gray-900/50 font-bold border-t border-gray-700">
+                        <td colspan="3" class="p-4 text-right text-gray-400">FİLTRELENEN TOPLAM:</td>
+                        <td id="rapor-top-borc" class="p-4 text-right text-green-400">0.00</td>
+                        <td id="rapor-top-alacak" class="p-4 text-right text-red-400">0.00</td>
+                        <td class="p-4"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <!-- Ekstre Modal -->
+    <div id="ekstre-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[65] p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-5xl border border-gray-700 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-white flex items-center gap-3">
+                    <span id="ekstre-baslik" class="text-blue-400">Hesap Özeti</span>
+                    <span id="ekstre-guncel-bakiye" class="bg-gray-900 px-3 py-1 rounded text-sm font-mono text-gray-300 border border-gray-700">0.00 TL</span>
+                </h3>
+                <div class="flex gap-2">
+                    <button onclick="downloadEkstrePDF()" class="text-xs bg-red-600 px-4 py-2 rounded-lg font-bold hover:bg-red-700">📄 PDF İNDİR</button>
+                    <button onclick="closeModal('ekstre-modal')" class="text-gray-400 hover:text-white ml-4 text-2xl leading-none">✕</button>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-900/50 border-b border-gray-700">
+                <input type="text" id="ekstre-arama" onkeyup="filterEkstre()" placeholder="🔍 Tarih, Fiş No veya Açıklama ara..." class="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 focus:border-blue-500 outline-none text-sm text-gray-300">
+            </div>
+            <div class="flex-1 overflow-y-auto p-0">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-900 sticky top-0 z-10 text-[10px] text-gray-400 uppercase shadow-md">
+                        <tr>
+                            <th class="p-4 cursor-pointer hover:text-white" onclick="sortEkstre('tarih')">Tarih <span class="text-xl align-middle pl-1">↕️</span></th>
+                            <th class="p-4 cursor-pointer hover:text-white" onclick="sortEkstre('fişNo')">Fiş No <span class="text-xl align-middle pl-1">↕️</span></th>
+                            <th class="p-4">Açıklama</th>
+                            <th class="p-4 text-right text-green-400">Borç (Giriş)</th>
+                            <th class="p-4 text-right text-red-400">Alacak (Çıkış)</th>
+                            <th class="p-4 text-right text-blue-400">Bakiye</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ekstre-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cari Modal -->
+    <div id="cari-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[60] p-4">
+        <div class="bg-gray-800 p-8 rounded-2xl w-full max-w-md border border-gray-700 shadow-2xl">
+            <h3 class="text-xl font-bold mb-6" id="cari-modal-title">Mahkum Kaydı</h3>
+            <input type="hidden" id="edit-cari-id">
+            <input type="hidden" id="c-tur-hidden">
+            <input type="text" id="c-ad" placeholder="Ad Soyad" class="w-full bg-gray-700 p-3 rounded-lg mb-4 border border-gray-600 focus:border-blue-500 outline-none text-white">
+            <div class="flex flex-col gap-2">
+                <button onclick="saveCari()" class="w-full bg-blue-600 p-3 rounded-lg font-bold hover:bg-blue-700">KAYDET</button>
+                <button onclick="deleteCariFinal()" id="btn-delete-cari" class="hidden w-full bg-red-600 text-white p-3 rounded-lg font-bold hover:bg-red-700 transition-all uppercase text-xs">KAYDI SİL</button>
+                <button onclick="closeModal('cari-modal')" class="w-full bg-gray-600 p-3 rounded-lg font-bold hover:bg-gray-500">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hareket Detay Modal -->
+    <div id="hareket-detay-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[60] p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-4xl border border-gray-700 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <div>
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                        <span id="detay-fiş-no" class="bg-blue-600 text-[10px] px-2 py-1 rounded"></span>
+                        <input type="text" id="detay-fiş-ad" class="bg-transparent border-b border-dashed border-gray-600 focus:border-blue-500 outline-none">
+                    </h3>
+                    <input type="date" id="detay-fiş-tarih" class="text-xs text-gray-400 bg-transparent outline-none mt-1">
+                </div>
+                <button onclick="closeModal('hareket-detay-modal')" class="text-gray-400 hover:text-white">✕</button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-6">
+                <div class="mb-4 flex justify-between items-end">
+                    <h4 class="text-xs font-bold text-gray-500 uppercase tracking-widest">İşlem Kalemleri</h4>
+                    <button onclick="openKalemEkleRow()" class="bg-green-600 hover:bg-green-700 text-[10px] px-3 py-1 rounded font-bold uppercase">+ KALEM EKLE</button>
+                </div>
+                
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-900/50 text-[10px] text-gray-500 uppercase">
+                        <tr>
+                            <th class="p-3 text-left">Hesap / Cari</th>
+                            <th class="p-3">Açıklama</th>
+                            <th class="p-3 text-right text-green-400">Borç (Giriş)</th>
+                            <th class="p-3 text-right text-red-400">Alacak (Çıkış)</th>
+                            <th class="p-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detay-kalem-list"></tbody>
+                    <tfoot>
+                        <tr class="bg-gray-900/30 font-bold border-t border-gray-700">
+                            <td colspan="2" class="p-3 text-right text-gray-400">TOPLAM:</td>
+                            <td id="detay-toplam-borc" class="p-3 text-right text-green-400">0.00</td>
+                            <td id="detay-toplam-alacak" class="p-3 text-right text-red-400">0.00</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div id="denklik-uyari" class="mt-4 p-3 bg-red-900/20 border border-red-500 rounded-lg text-red-400 text-xs hidden">
+                    ⚠️ <b>DİKKAT:</b> Fiş borç ve alacak toplamları birbirine eşit değil (Mahsup dengede değil).
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-700 flex gap-3">
+                <button onclick="saveHareketDetay()" id="btn-save-detay" class="flex-1 bg-blue-600 p-3 rounded-lg font-bold hover:bg-blue-700 transition">FİŞİ KAYDET</button>
+                <button onclick="duplicateHareket()" class="flex-1 bg-green-600 p-3 rounded-lg font-bold hover:bg-green-700 transition">BU FİŞİ ÇOĞALT</button>
+                <button onclick="deleteCurrentHareket()" class="bg-red-900/30 text-red-400 px-6 rounded-lg font-bold hover:bg-red-600 hover:text-white transition uppercase text-xs">SİL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kalem Ekleme Modalı -->
+    <div id="kalem-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[70] p-4">
+        <div class="bg-gray-800 p-8 rounded-2xl w-full max-w-md border border-blue-500 shadow-2xl">
+            <h3 class="text-lg font-bold mb-6" id="kalem-modal-title">Kalem Ekle</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-gray-400 mb-1 block uppercase font-bold">Cari / Kasa Hesap</label>
+                    <input list="cari-kasa-list" id="k-cari" placeholder="Hesap Seçin veya Yazın" 
+                           class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-blue-500"
+                           autocomplete="off" onclick="this.value='';"
+                    >
+                    <datalist id="cari-kasa-list"></datalist>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs text-green-400 mb-1 block uppercase font-bold">Borç (Giriş)</label>
+                        <input type="number" id="k-borc" oninput="if(this.value) document.getElementById('k-alacak').value='';" placeholder="0.00" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="text-xs text-red-400 mb-1 block uppercase font-bold">Alacak (Çıkış)</label>
+                        <input type="number" id="k-alacak" oninput="if(this.value) document.getElementById('k-borc').value='';" placeholder="0.00" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 mb-1 block uppercase font-bold">Açıklama</label>
+                    <input type="text" id="k-aciklama" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none">
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col gap-2">
+                <button onclick="confirmAddKalem(false)" id="btn-kalem-confirm" class="w-full bg-green-600 p-3 rounded-lg font-bold hover:bg-green-700 transition">LİSTEYE EKLE</button>
+                <button onclick="confirmAddKalem(true)" id="btn-kalem-duplicate" class="w-full bg-blue-600 p-3 rounded-lg font-bold hover:bg-blue-700 transition">LİSTEYE EKLE VE ÇOĞALT</button>
+                <button onclick="closeModal('kalem-modal')" class="w-full bg-gray-600 p-3 rounded-lg font-bold hover:bg-gray-500 transition">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Modal -->
+    <div id="ai-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[60] p-4">
+        <div class="bg-gray-800 p-8 rounded-2xl w-full max-w-lg border border-purple-500 ai-glow">
+            <h3 class="text-xl font-bold mb-2 text-purple-400">✨ AI Mahsup (Çift Ayak)</h3>
+            <p class="text-xs text-gray-400 mb-4 italic">Örn: Zorasun'a kredi kartı ile 2500 TL ödeme yaptım.</p>
+            <textarea id="ai-input" placeholder="İşlem detayını buraya yazın..." class="w-full bg-gray-700 p-4 rounded-xl mb-4 border border-gray-600 focus:border-purple-500 outline-none h-32 text-white"></textarea>
+            <div class="flex gap-2">
+                <button onclick="processAI()" class="flex-1 bg-purple-600 p-3 rounded-lg font-bold hover:bg-purple-700">MAHSUBU OLUŞTUR</button>
+                <button onclick="closeModal('ai-modal')" class="flex-1 bg-gray-600 p-3 rounded-lg font-bold hover:bg-gray-500">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 right-10 bg-green-600 text-white p-4 rounded-xl shadow-2xl transform translate-y-24 transition-transform duration-300 z-[100] font-bold border border-white/20"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script>
+        const apiKey = "";
+        
+        const SABIT_KASALAR = [
+            { id: 'k1', ad: 'Nakit Kasa', tur: 'Kasa' },
+            { id: 'k2', ad: 'Kredi Kartı', tur: 'Kasa' }
+        ];
+
+        let cariler = JSON.parse(localStorage.getItem('cariler')) || [];
+        let hareketGruplari = JSON.parse(localStorage.getItem('hareketGruplari')) || [];
+        let currentEditingHareket = null;
+        let editingKalemIdx = null; 
+
+        if (cariler.length === 0) {
+            cariler.push({ id: Date.now(), ad: 'Zorasun', tur: 'Mahkum' });
+            localStorage.setItem('cariler', JSON.stringify(cariler));
+        }
+
+        function menuAction(pageId) {
+            showPage(pageId);
+            if (window.innerWidth < 1024) toggleSidebar();
+        }
+
+        function showPage(pageId) {
+            const user = getCurrentUserObj();
+            const admin = user.role === 'admin';
+            const perms = user.permissions || {};
+            // Yetki kontrolü
+            if (!admin && pageId === 'hareketler' && !perms.hareketler) {
+                showToast('⚠️ Bu alana erişim yetkiniz yok.'); return;
+            }
+            if (!admin && pageId === 'raporlar' && !perms.raporlar) {
+                showToast('⚠️ Bu alana erişim yetkiniz yok.'); return;
+            }
+            if (!admin && pageId === 'kullanicilar') {
+                showToast('⚠️ Bu alana erişim yetkiniz yok.'); return;
+            }
+
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.remove('hidden');
+            document.getElementById('page-title').innerText = pageId.replace('-', ' ').toUpperCase();
+            
+            if(pageId === 'home') updateDashboard();
+            if(pageId === 'nakit-kasa' || pageId === 'kredi-kartlari') renderSabitKasalar(pageId);
+            if(pageId === 'mahkumlar') renderCariler();
+            if(pageId === 'hareketler') renderHareketGruplari();
+            if(pageId === 'raporlar') initRaporlar();
+            if(pageId === 'destek') initDestek();
+            if(pageId === 'kullanicilar') initKullanicilar();
+        }
+
+        function updateDashboard() {
+            const allKalemler = hareketGruplari.flatMap(g => g.kalemler || []);
+            const nakit = allKalemler.filter(k => k.cariAd === 'Nakit Kasa').reduce((s, k) => s + (Number(k.borc) - Number(k.alacak)), 0);
+            const kart = allKalemler.filter(k => k.cariAd === 'Kredi Kartı').reduce((s, k) => s + (Number(k.borc) - Number(k.alacak)), 0);
+            const kasaToplam = nakit + kart;
+
+            document.getElementById('dash-kasa-toplam').innerText = kasaToplam.toLocaleString('tr-TR', {minimumFractionDigits: 2}) + " TL";
+            document.getElementById('dash-islem-sayisi').innerText = hareketGruplari.length;
+            document.getElementById('dash-mahkum-sayi').innerText = cariler.filter(c => c.tur === 'Mahkum').length;
+        }
+
+        function renderSabitKasalar(pageId) {
+            const tur = pageId === 'nakit-kasa' ? 'Nakit Kasa' : 'Kredi Kartı';
+            const container = pageId === 'nakit-kasa' ? document.getElementById('list-nakit') : document.getElementById('list-kartlar');
+            container.innerHTML = "";
+            const user = getCurrentUserObj();
+            const admin = user.role === 'admin';
+            const permKasalar = admin ? 'all' : (user.permissions?.kasalar || []);
+            if (!admin && !permKasalar.includes(tur)) {
+                container.innerHTML = '<div class="p-8 text-center text-gray-600">Bu kasaya erişim yetkiniz yok.</div>';
+                return;
+            }
+            const allKalemler = hareketGruplari.flatMap(g => g.kalemler || []);
+            const balance = allKalemler.filter(k => k.cariAd === tur).reduce((s, k) => s + (Number(k.borc) - Number(k.alacak)), 0);
+
+            container.innerHTML = `
+                <div onclick="openEkstre('${tur}')" class="card p-8 rounded-2xl border-l-8 ${tur === 'Nakit Kasa' ? 'border-green-500' : 'border-blue-500'} shadow-2xl cursor-pointer hover:bg-gray-700 transition">
+                    <div class="text-sm text-gray-400 font-bold uppercase tracking-widest">${tur}</div>
+                    <div class="text-4xl font-black mt-4 ${balance < 0 ? 'text-red-400' : 'text-green-400'}">${balance.toLocaleString('tr-TR')} TL</div>
+                </div>
+            `;
+        }
+
+        function renderCariler() {
+            const mList = document.getElementById('mahkum-list');
+            const allKalemler = hareketGruplari.flatMap(g => g.kalemler || []);
+            if (mList) mList.innerHTML = "";
+            const user = getCurrentUserObj();
+            const admin = user.role === 'admin';
+            const permMahkumlar = admin ? 'all' : (user.permissions?.mahkumlar || []);
+
+            cariler.forEach(c => {
+                if(c.tur !== 'Mahkum') return;
+                if (!admin && !permMahkumlar.includes(c.ad)) return;
+                const b = allKalemler.filter(k => k.cariAd === c.ad).reduce((s, k) => s + (Number(k.borc) - Number(k.alacak)), 0);
+
+                mList.innerHTML += `<tr class="table-row border-b border-gray-800 transition-colors" onclick="openEkstre('${c.ad}')">
+                    <td class="p-4 font-bold text-gray-200">${c.ad}</td>
+                    <td class="p-4 text-right font-mono font-bold ${b < 0 ? 'text-red-400' : 'text-green-400'}">
+                        ${b.toLocaleString('tr-TR', {minimumFractionDigits: 2})} TL
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="event.stopPropagation(); editCari(${c.id})" class="text-[10px] bg-gray-700 px-3 py-1 rounded-md font-bold uppercase hover:bg-gray-600">DÜZENLE</button>
+                        <button onclick="event.stopPropagation(); deleteCariDirect(${c.id})" class="text-[10px] bg-red-900/30 text-red-400 px-3 py-1 rounded-md font-bold uppercase hover:bg-red-600 hover:text-white ml-2">SİL</button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        let hareketSort = { col: 'no', asc: false };
+        function sortHareket(col) {
+            if (hareketSort.col === col) hareketSort.asc = !hareketSort.asc;
+            else { hareketSort.col = col; hareketSort.asc = true; }
+            renderHareketGruplari();
+        }
+
+        function clearHareketFilter() {
+            document.getElementById('hareket-arama').value = '';
+            document.getElementById('hareket-tarih').value = '';
+            renderHareketGruplari();
+        }
+
+        function clearRaporFilter() {
+            document.getElementById('rapor-bas').value = '';
+            document.getElementById('rapor-bit').value = '';
+            selectedRaporCaris.clear();
+            updateRaporCariUI();
+            document.getElementById('rapor-yon').value = '';
+            getirRapor();
+        }
+
+        function renderHareketGruplari() {
+            const container = document.getElementById('hareket-ozet-list');
+            if(!container) return;
+            container.innerHTML = "";
+            
+            const q = document.getElementById('hareket-arama')?.value.toLowerCase() || '';
+            const t = document.getElementById('hareket-tarih')?.value || '';
+            
+            let data = [...hareketGruplari];
+            
+            data = data.filter(g => {
+                const gTarih = g.tarih.split('.').reverse().join('-');
+                if(t && gTarih !== t) return false;
+                if(q) {
+                    const matchNo = g.no.toString().includes(q);
+                    const matchAd = g.ad.toLowerCase().includes(q);
+                    const matchAciklama = (g.kalemler || []).some(k => (k.aciklama||'').toLowerCase().includes(q));
+                    if(!matchNo && !matchAd && !matchAciklama) return false;
+                }
+                return true;
+            });
+            
+            data.sort((a,b) => {
+                let vA, vB;
+                if(hareketSort.col === 'tarih') {
+                    vA = a.tarih.split('.').reverse().join('-');
+                    vB = b.tarih.split('.').reverse().join('-');
+                } else {
+                    vA = a.no; vB = b.no;
+                }
+                if (vA < vB) return hareketSort.asc ? -1 : 1;
+                if (vA > vB) return hareketSort.asc ? 1 : -1;
+                if(a.no < b.no) return hareketSort.asc ? -1 : 1;
+                if(a.no > b.no) return hareketSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            if(data.length === 0) {
+                container.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500">Kayıt bulunamadı.</td></tr>`;
+                return;
+            }
+
+            data.forEach(g => {
+                const borcToplam = (g.kalemler || []).reduce((s, k) => s + Number(k.borc), 0);
+                container.innerHTML += `
+                    <tr class="table-row border-b border-gray-800 transition-colors" onclick="openHareketDetay(${g.id})">
+                        <td class="p-4"><span class="bg-blue-600 text-[10px] px-2 py-1 rounded font-black">${g.no}</span></td>
+                        <td class="p-4 font-bold text-gray-200">${g.ad}</td>
+                        <td class="p-4 text-xs text-gray-500">${g.tarih}</td>
+                        <td class="p-4 text-right font-mono font-bold text-blue-400">${borcToplam.toLocaleString('tr-TR', {minimumFractionDigits:2})} TL</td>
+                        <td class="p-4 text-center">
+                            <button class="text-[10px] bg-blue-900/30 text-blue-300 px-3 py-1 rounded font-bold uppercase hover:bg-blue-600 hover:text-white transition">DÜZENLE</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openHareketModal() {
+            const draftStr = localStorage.getItem('draftHareket');
+            if (draftStr && confirm("Kaydedilmemiş bir taslak fişiniz var. Kaldığınız yerden devam etmek ister misiniz?")) {
+                currentEditingHareket = JSON.parse(draftStr);
+                refreshDetayModal();
+                return;
+            }
+            localStorage.removeItem('draftHareket');
+            const nextNo = hareketGruplari.length > 0 ? Math.max(...hareketGruplari.map(x => x.no)) + 1 : 1;
+            const isoTarih = new Date().toISOString().split('T')[0];
+            currentEditingHareket = {
+                id: Date.now(),
+                no: nextNo,
+                ad: "Yeni Hareket",
+                tarih: isoTarih,
+                kalemler: []
+            };
+            refreshDetayModal();
+        }
+
+        function openHareketDetay(id) {
+            const grup = hareketGruplari.find(x => x.id == id);
+            currentEditingHareket = JSON.parse(JSON.stringify(grup));
+            const pts = currentEditingHareket.tarih.split('.');
+            if(pts.length === 3) currentEditingHareket.tarih = `${pts[2]}-${pts[1]}-${pts[0]}`;
+            refreshDetayModal();
+        }
+
+        function refreshDetayModal(preserveInputs = false) {
+            document.getElementById('detay-fiş-no').innerText = "FİŞ NO: " + currentEditingHareket.no;
+            const adInput = document.getElementById('detay-fiş-ad');
+            const tarihInput = document.getElementById('detay-fiş-tarih');
+            if (preserveInputs && !document.getElementById('hareket-detay-modal').classList.contains('hidden')) {
+                // Modal açık, kullanıcı değişikliği koru
+            } else {
+                adInput.value = currentEditingHareket.ad;
+                tarihInput.value = currentEditingHareket.tarih;
+            }
+            
+            const list = document.getElementById('detay-kalem-list');
+            list.innerHTML = "";
+            
+            let totalB = 0;
+            let totalA = 0;
+
+            (currentEditingHareket.kalemler || []).forEach((k, idx) => {
+                totalB += Number(k.borc);
+                totalA += Number(k.alacak);
+                list.innerHTML += `
+                    <tr class="border-b border-gray-800/50 hover:bg-gray-700 transition cursor-pointer" onclick="openKalemEditRow(${idx})">
+                        <td class="p-3 font-bold text-blue-300">${k.cariAd}</td>
+                        <td class="p-3 text-gray-400 text-xs">${k.aciklama || ''}</td>
+                        <td class="p-3 text-right text-red-400 font-mono">${Number(k.borc) > 0 ? Number(k.borc).toLocaleString('tr-TR', {minimumFractionDigits: 2}) : ''}</td>
+                        <td class="p-3 text-right text-green-400 font-mono">${Number(k.alacak) > 0 ? Number(k.alacak).toLocaleString('tr-TR', {minimumFractionDigits: 2}) : ''}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="event.stopPropagation(); removeKalemFromDetay(${idx})" class="text-gray-600 hover:text-red-400">✕</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('detay-toplam-borc').innerText = totalB.toLocaleString('tr-TR', {minimumFractionDigits: 2});
+            document.getElementById('detay-toplam-alacak').innerText = totalA.toLocaleString('tr-TR', {minimumFractionDigits: 2});
+            
+            const denklikUyari = document.getElementById('denklik-uyari');
+            const btnSave = document.getElementById('btn-save-detay');
+            if(Math.abs(totalB - totalA) > 0.01 || (totalB === 0 && totalA === 0)) {
+                denklikUyari.classList.remove('hidden');
+                btnSave.classList.add('opacity-50', 'cursor-not-allowed');
+                btnSave.innerText = "FİŞ DENK DEĞİL";
+            } else {
+                denklikUyari.classList.add('hidden');
+                btnSave.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnSave.innerText = "FİŞİ KAYDET";
+            }
+            if (typeof saveDraft === "function") saveDraft();
+
+            document.getElementById('hareket-detay-modal').classList.remove('hidden');
+        }
+
+        function removeKalemFromDetay(idx) {
+            const adVal = document.getElementById('detay-fiş-ad').value.trim();
+            const tarihVal = document.getElementById('detay-fiş-tarih').value;
+            if (adVal) currentEditingHareket.ad = adVal;
+            if (tarihVal) currentEditingHareket.tarih = tarihVal;
+            currentEditingHareket.kalemler.splice(idx, 1);
+            refreshDetayModal(true);
+        }
+
+        function updateCariDatalist() {
+            const dl = document.getElementById('cari-kasa-list');
+            dl.innerHTML = SABIT_KASALAR.map(k => `<option value="${k.ad}">`).join('') +
+                           cariler.map(c => `<option value="${c.ad}">`).join('');
+        }
+
+        function openKalemEkleRow() {
+            editingKalemIdx = null; 
+            updateCariDatalist();
+
+            document.getElementById('kalem-modal-title').innerText = "Kalem Ekle";
+            document.getElementById('btn-kalem-confirm').innerText = "LİSTEYE EKLE";
+            document.getElementById('btn-kalem-duplicate').innerText = "LİSTEYE EKLE VE ÇOĞALT";
+
+            const cariField = document.getElementById('k-cari');
+            cariField.value = "";
+            cariField.disabled = false;
+            document.getElementById('k-borc').value = "";
+            document.getElementById('k-alacak').value = "";
+            document.getElementById('k-aciklama').value = "";
+            document.getElementById('kalem-modal').classList.remove('hidden');
+            
+            setTimeout(() => cariField.focus(), 100);
+        }
+
+        function openKalemEditRow(idx) {
+            editingKalemIdx = idx; 
+            const kalem = currentEditingHareket.kalemler[idx];
+            updateCariDatalist();
+
+            document.getElementById('kalem-modal-title').innerText = "Kalemi Düzenle";
+            document.getElementById('btn-kalem-confirm').innerText = "GÜNCELLE";
+            document.getElementById('btn-kalem-duplicate').innerText = "BU KALEMİ KOPYALA (YENİ EKLE)";
+
+            const cariField = document.getElementById('k-cari');
+            cariField.value = kalem.cariAd;
+            cariField.disabled = false;
+            document.getElementById('k-borc').value = kalem.borc || "";
+            document.getElementById('k-alacak').value = kalem.alacak || "";
+            document.getElementById('k-aciklama').value = kalem.aciklama || "";
+            document.getElementById('kalem-modal').classList.remove('hidden');
+            
+            setTimeout(() => cariField.focus(), 100);
+        }
+
+        function confirmAddKalem(duplicate = false) {
+            const cariAdField = document.getElementById('k-cari');
+            const cariAd = cariAdField.value.trim();
+            const borcVal = Number(document.getElementById('k-borc').value);
+            const alacakVal = Number(document.getElementById('k-alacak').value);
+
+            if(!cariAd) {
+                cariAdField.classList.add('error-shake');
+                setTimeout(() => cariAdField.classList.remove('error-shake'), 400);
+                return;
+            }
+
+            if(borcVal > 0 && alacakVal > 0) {
+                const bField = document.getElementById('k-borc');
+                const aField = document.getElementById('k-alacak');
+                bField.classList.add('error-shake');
+                aField.classList.add('error-shake');
+                setTimeout(() => { bField.classList.remove('error-shake'); aField.classList.remove('error-shake'); }, 400);
+                showToast("⚠️ HATA: Bir kalem hem BORÇ hem ALACAK olamaz!");
+                return;
+            }
+
+            const yeniKalem = {
+                cariAd,
+                borc: borcVal || 0,
+                alacak: alacakVal || 0,
+                aciklama: document.getElementById('k-aciklama').value
+            };
+
+            if (editingKalemIdx !== null && duplicate) {
+                // Düzenleme modundayken kopyala dedik (Yeni bir kayıt olarak ekler)
+                currentEditingHareket.kalemler.push({...yeniKalem});
+                showToast("Kalem kopyalandı.");
+                closeModal('kalem-modal');
+            } 
+            else if(editingKalemIdx !== null) {
+                // Mevcut satırı güncelle
+                currentEditingHareket.kalemler[editingKalemIdx] = yeniKalem;
+                showToast("Kalem güncellendi.");
+                closeModal('kalem-modal');
+            } 
+            else {
+                // Yeni kalem ekleme modu
+                currentEditingHareket.kalemler.push(yeniKalem);
+                if(!duplicate) {
+                    closeModal('kalem-modal');
+                } else {
+                    showToast("Kalem eklendi, yeni kalem için kutu temizlendi.");
+                    // ÖNEMLİ: Seçimi bozmak ve tekrar seçime izin vermek için inputu sıfırlayıp odağı oraya veriyoruz.
+                    cariAdField.value = ""; 
+                    cariAdField.disabled = false;
+                    document.getElementById('k-borc').value = "";
+                    document.getElementById('k-alacak').value = "";
+                    // Açıklamayı isteğe bağlı tutuyoruz (Genelde aynı fişte benzer açıklama olur)
+                    cariAdField.focus(); 
+                }
+            }
+            
+            const adVal = document.getElementById('detay-fiş-ad').value.trim();
+            const tarihVal = document.getElementById('detay-fiş-tarih').value;
+            if (adVal) currentEditingHareket.ad = adVal;
+            if (tarihVal) currentEditingHareket.tarih = tarihVal;
+            refreshDetayModal(true);
+        }
+
+        function saveHareketDetay() {
+            const totalB = currentEditingHareket.kalemler.reduce((s, k) => s + Number(k.borc), 0);
+            const totalA = currentEditingHareket.kalemler.reduce((s, k) => s + Number(k.alacak), 0);
+
+            if(Math.abs(totalB - totalA) > 0.01 || (totalB === 0 && totalA === 0)) {
+                const btn = document.getElementById('btn-save-detay');
+                btn.classList.add('error-shake');
+                setTimeout(() => btn.classList.remove('error-shake'), 400);
+                showToast("⚠️ HATA: Borç ve Alacak eşit olmalıdır!");
+                return;
+            }
+
+            currentEditingHareket.ad = document.getElementById('detay-fiş-ad').value.trim() || "İsimsiz Fiş";
+            const rawTarih = document.getElementById('detay-fiş-tarih').value;
+            currentEditingHareket.tarih = rawTarih.split('-').reverse().join('.');
+
+            const existingIdx = hareketGruplari.findIndex(x => x.id == currentEditingHareket.id);
+            if(existingIdx > -1) {
+                hareketGruplari[existingIdx] = currentEditingHareket;
+            } else {
+                hareketGruplari.push(currentEditingHareket);
+            }
+
+            localStorage.setItem('hareketGruplari', JSON.stringify(hareketGruplari));
+            localStorage.removeItem('draftHareket');
+            closeModal('hareket-detay-modal');
+            renderHareketGruplari();
+            updateDashboard();
+            showToast("Fiş başarıyla kaydedildi.");
+        }
+
+        function deleteCurrentHareket() {
+            if(!confirm("Bu hareketi silmek istediğinize emin misiniz?")) return;
+            hareketGruplari = hareketGruplari.filter(g => g.id != currentEditingHareket.id);
+            localStorage.setItem('hareketGruplari', JSON.stringify(hareketGruplari));
+            localStorage.removeItem('draftHareket');
+            closeModal('hareket-detay-modal');
+            renderHareketGruplari();
+            updateDashboard();
+        }
+
+        function openCariModal(tur, id = null) {
+            const modal = document.getElementById('cari-modal');
+            const delBtn = document.getElementById('btn-delete-cari');
+            if(id) {
+                const c = cariler.find(x => x.id == id);
+                document.getElementById('c-ad').value = c.ad;
+                document.getElementById('edit-cari-id').value = c.id;
+                document.getElementById('c-tur-hidden').value = c.tur;
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('c-ad').value = "";
+                document.getElementById('edit-cari-id').value = "";
+                document.getElementById('c-tur-hidden').value = tur;
+                delBtn.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function editCari(id) { openCariModal('', id); }
+
+        function saveCari() {
+            if (!isAdmin()) { showToast('⚠️ Cari ekleme yetkiniz yok.'); return; }
+            const ad = document.getElementById('c-ad').value.trim();
+            const id = document.getElementById('edit-cari-id').value;
+            const tur = document.getElementById('c-tur-hidden').value;
+            if(!ad) return;
+            if(id) {
+                const idx = cariler.findIndex(x => x.id == id);
+                cariler[idx].ad = ad;
+            } else {
+                cariler.push({id: Date.now(), ad, tur});
+            }
+            localStorage.setItem('cariler', JSON.stringify(cariler));
+            closeModal('cari-modal');
+            renderCariler();
+            showToast("Kayıt güncellendi.");
+        }
+
+        function deleteCariFinal() {
+            const id = document.getElementById('edit-cari-id').value;
+            deleteCariDirect(id);
+        }
+
+        function deleteCariDirect(id) {
+            if(!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+            const cariToDelete = cariler.find(c => c.id == id);
+            if(cariToDelete) {
+                const hasHareket = hareketGruplari.some(g => (g.kalemler || []).some(k => k.cariAd === cariToDelete.ad));
+                if(hasHareket) {
+                    showToast("⚠️ HATA: Bu cariye ait hareket bulunduğu için silinemez!");
+                    return;
+                }
+            }
+            cariler = cariler.filter(c => c.id != id);
+            localStorage.setItem('cariler', JSON.stringify(cariler));
+            closeModal('cari-modal');
+            renderCariler();
+            updateDashboard();
+        }
+
+        async function processAI() {
+            const input = document.getElementById('ai-input').value.trim();
+            if(!input) return;
+            const status = document.getElementById('ai-status');
+            status.classList.remove('hidden');
+
+            const allCariNames = [...SABIT_KASALAR.map(k=>k.ad), ...cariler.map(c=>c.ad)];
+
+            const systemPrompt = `Sen profesyonel bir Türk muhasebecisin. Kullanıcının Türkçe anlattığı işleme göre ÇİFT TARAFLI yevmiye mahsup kaydı oluşturacaksın.
+
+KURALLAR:
+1. Borç toplamı ve Alacak toplamı KESİNLİKLE EŞİT olmalı.
+2. Parayı alan/giren taraf BORÇLANIR, parayı veren/çıkan taraf ALACAKLANIR.
+   Örnek: "Ahmete nakit 10 TL poğaça aldım" → Ahmet BORÇ 10, Nakit Kasa ALACAK 10.
+3. "aciklama" alanı her iki satırda da AYNI ve anlamlı olmalı. Örn: "Ahmete poğaça alımı".
+4. "baslik" kısa ve öz bir fiş adı olmalı. Örn: "Yemek", "Nakit Alım", "Ödeme".
+5. SADECE şu hesap adlarını kullanabilirsin: ${allCariNames.join(", ")}. Başka isim YASAK.
+6. Tarih belirtilmişse "tarih" alanına yaz (YYYY-MM-DD). Belirtilmemişse boş string bırak.
+
+SADECE GEÇERLİ JSON döndür, başka hiçbir şey yazma.
+Format: {"baslik": "Fiş Başlığı", "tarih": "", "kalemler": [{"cariAd": "Hesap", "borc": 0, "alacak": 10, "aciklama": "Açıklama"}, {"cariAd": "DiğerHesap", "borc": 10, "alacak": 0, "aciklama": "Açıklama"}]}`;
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        system: systemPrompt,
+                        messages: [{ role: "user", content: input }]
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json().catch(()=>({}));
+                    throw new Error(errData.error?.message || ("HTTP " + response.status));
+                }
+
+                const resData = await response.json();
+                const rawText = resData.content[0].text.trim();
+                const jsonStr = rawText.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim();
+                const result = JSON.parse(jsonStr);
+
+                if (!result.kalemler || result.kalemler.length < 2) throw new Error("AI en az 2 kalem döndürmeli");
+
+                const borcTop = result.kalemler.reduce((s,k)=>s+Number(k.borc||0),0);
+                const alacakTop = result.kalemler.reduce((s,k)=>s+Number(k.alacak||0),0);
+                if (Math.abs(borcTop - alacakTop) > 0.01) throw new Error("Borç/Alacak dengesiz");
+
+                const nextNo = hareketGruplari.length > 0 ? Math.max(...hareketGruplari.map(x => x.no)) + 1 : 1;
+                const tarih = result.tarih || new Date().toISOString().split('T')[0];
+                currentEditingHareket = {
+                    id: Date.now(),
+                    no: nextNo,
+                    ad: result.baslik || "AI Mahsup",
+                    tarih: tarih,
+                    kalemler: result.kalemler
+                };
+
+                closeModal('ai-modal');
+                refreshDetayModal();
+                showToast("✨ AI Mahsup taslağını oluşturdu.");
+            } catch (err) {
+                console.error("AI Hata:", err);
+                showToast("⚠️ AI Hatası: " + (err.message || "Yanıt işlenemedi"));
+            } finally {
+                status.classList.add('hidden');
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+        function showToast(m) {
+            const t = document.getElementById('toast');
+            t.innerText = m; t.classList.remove('translate-y-24');
+            setTimeout(() => t.classList.add('translate-y-24'), 3000);
+        }
+        function openAIModal() { 
+            document.getElementById('ai-input').value = "";
+            document.getElementById('ai-modal').classList.remove('hidden'); 
+        }
+        function exportData() {
+            const blob = new Blob([JSON.stringify({cariler, hareketGruplari})], {type:'application/json'});
+            const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='rhoea_yedek.json'; a.click();
+        }
+        function triggerImport() { document.getElementById('import-file').click(); }
+        function importData(e) {
+            const f = e.target.files[0]; if(!f) return;
+            const r = new FileReader();
+            r.onload = (ev) => {
+                const d = JSON.parse(ev.target.result);
+                localStorage.setItem('cariler', JSON.stringify(d.cariler));
+                localStorage.setItem('hareketGruplari', JSON.stringify(d.hareketGruplari));
+                location.reload();
+            };
+            r.readAsText(f);
+        }
+
+        function saveDraft() {
+            if (currentEditingHareket) {
+                localStorage.setItem('draftHareket', JSON.stringify(currentEditingHareket));
+            }
+        }
+        function duplicateHareket() {
+            if(!confirm("Mevcut fiş kopyalanarak yeni bir taslak oluşturulacak. Onaylıyor musunuz?")) return;
+            const nextNo = hareketGruplari.length > 0 ? Math.max(...hareketGruplari.map(x => x.no)) + 1 : 1;
+            const isoTarih = new Date().toISOString().split('T')[0];
+            
+            currentEditingHareket.id = Date.now();
+            currentEditingHareket.no = nextNo;
+            currentEditingHareket.ad = currentEditingHareket.ad + " (Kopya)";
+            currentEditingHareket.tarih = isoTarih;
+            
+            saveDraft();
+            refreshDetayModal();
+            showToast("Fiş çoğaltıldı. Lütfen düzenleyip kaydedin.");
+        }
+        
+        let selectedRaporCaris = new Set();
+
+        function toggleRaporCariMenu() {
+            document.getElementById('rapor-cari-menu').classList.toggle('hidden');
+        }
+
+        function toggleRaporCariOption(cariAd) {
+            if (selectedRaporCaris.has(cariAd)) {
+                selectedRaporCaris.delete(cariAd);
+            } else {
+                selectedRaporCaris.add(cariAd);
+            }
+            updateRaporCariUI();
+        }
+
+        function updateRaporCariUI() {
+            const textEl = document.getElementById('rapor-cari-text');
+            if (selectedRaporCaris.size === 0) {
+                textEl.innerText = "Tümü (Seçim Yok)";
+            } else if (selectedRaporCaris.size === 1) {
+                textEl.innerText = Array.from(selectedRaporCaris)[0];
+            } else {
+                textEl.innerText = selectedRaporCaris.size + " Seçili";
+            }
+            
+            document.querySelectorAll('.rapor-cari-item').forEach(el => {
+                const val = el.getAttribute('data-value');
+                if(selectedRaporCaris.has(val)) {
+                    el.classList.add('bg-purple-600', 'text-white');
+                    el.classList.remove('text-gray-300', 'hover:bg-gray-700');
+                } else {
+                    el.classList.remove('bg-purple-600', 'text-white');
+                    el.classList.add('text-gray-300', 'hover:bg-gray-700');
+                }
+            });
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const container = document.getElementById('rapor-cari-container');
+            const menu = document.getElementById('rapor-cari-menu');
+            if (container && !container.contains(e.target) && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function initRaporlar() {
+            const menu = document.getElementById('rapor-cari-menu');
+            const admin = isAdmin();
+            const user = getCurrentUser();
+            let allOptions;
+            if (admin) {
+                allOptions = [...SABIT_KASALAR.map(k => k.ad), ...cariler.map(c => c.ad)];
+            } else {
+                // Kullanıcı sadece kendi adına eşleşen cariyi görebilir
+                const userCari = cariler.find(c => c.ad === user);
+                allOptions = userCari ? [userCari.ad] : [];
+            }
+            menu.innerHTML = allOptions.map(opt => `
+                <div class="rapor-cari-item p-2 text-sm cursor-pointer border-b border-gray-700 last:border-0 text-gray-300 hover:bg-gray-700 transition-colors" data-value="${opt}" onclick="toggleRaporCariOption('${opt}')">
+                    ${opt}
+                </div>
+            `).join('');
+            
+            selectedRaporCaris.clear();
+            updateRaporCariUI();
+            getirRapor();
+            // Mail butonu sadece admin
+            const mailWrap = document.getElementById('pdf-mail-wrap');
+            if (mailWrap) mailWrap.classList.toggle('hidden', !isAdmin());
+        }
+        
+        let currentEkstreData = [];
+        let filteredEkstreData = [];
+        let ekstreSort = { col: 'tarih', asc: true };
+        let raporSort = { col: 'tarih', asc: true };
+        let raporFilteredData = [];
+
+        function openEkstre(cariAd) {
+            document.getElementById('ekstre-baslik').innerText = cariAd + " Hesap Özeti";
+            document.getElementById('ekstre-arama').value = "";
+            ekstreSort = { col: 'tarih', asc: true }; 
+            
+            let data = [];
+            hareketGruplari.forEach(g => {
+                const gTarih = g.tarih.split('.').reverse().join('-');
+                (g.kalemler || []).forEach(k => {
+                    if (k.cariAd === cariAd) {
+                        data.push({ 
+                            tarih: g.tarih, 
+                            gTarih: gTarih, 
+                            no: g.no, 
+                            fişAd: g.ad, 
+                            aciklama: k.aciklama || '', 
+                            borc: Number(k.borc) || 0, 
+                            alacak: Number(k.alacak) || 0 
+                        });
+                    }
+                });
+            });
+            
+            currentEkstreData = data;
+            filteredEkstreData = [...currentEkstreData];
+            
+            document.getElementById('ekstre-modal').classList.remove('hidden');
+            renderEkstreList();
+        }
+
+        function sortEkstre(col) {
+            if (ekstreSort.col === col) {
+                ekstreSort.asc = !ekstreSort.asc;
+            } else {
+                ekstreSort.col = col;
+                ekstreSort.asc = true;
+            }
+            renderEkstreList();
+        }
+
+        function filterEkstre() {
+            const q = document.getElementById('ekstre-arama').value.toLowerCase();
+            if (!q) {
+                filteredEkstreData = [...currentEkstreData];
+            } else {
+                filteredEkstreData = currentEkstreData.filter(x => 
+                    x.tarih.includes(q) || 
+                    x.no.toString().includes(q) || 
+                    x.aciklama.toLowerCase().includes(q) ||
+                    x.fişAd.toLowerCase().includes(q)
+                );
+            }
+            renderEkstreList();
+        }
+
+        function renderEkstreList() {
+            filteredEkstreData.sort((a, b) => {
+                let vA, vB;
+                if (ekstreSort.col === 'tarih') { vA = a.gTarih; vB = b.gTarih; }
+                else if (ekstreSort.col === 'fişNo') { vA = a.no; vB = b.no; }
+                else { vA = a.gTarih; vB = b.gTarih; }
+
+                if (vA < vB) return ekstreSort.asc ? -1 : 1;
+                if (vA > vB) return ekstreSort.asc ? 1 : -1;
+                if (a.no < b.no) return ekstreSort.asc ? -1 : 1;
+                if (a.no > b.no) return ekstreSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            const list = document.getElementById('ekstre-list');
+            list.innerHTML = "";
+            let bakiye = 0;
+
+            if (filteredEkstreData.length === 0) {
+                list.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">Kayıt bulunamadı.</td></tr>`;
+                document.getElementById('ekstre-guncel-bakiye').innerText = "0.00 TL";
+                return;
+            }
+
+            filteredEkstreData.forEach(x => {
+                bakiye += (x.borc - x.alacak);
+                list.innerHTML += `
+                    <tr class="border-b border-gray-800 hover:bg-gray-700">
+                        <td class="p-4 text-gray-300 whitespace-nowrap">${x.tarih}</td>
+                        <td class="p-4 text-blue-400 font-bold">#${x.no}</td>
+                        <td class="p-4 text-gray-400">${x.fişAd} ${x.aciklama ? '<br><span class="text-[10px] text-gray-500">'+x.aciklama+'</span>' : ''}</td>
+                        <td class="p-4 text-right text-green-400 font-mono">${x.borc > 0 ? x.borc.toLocaleString('tr-TR', {minimumFractionDigits:2}) : ''}</td>
+                        <td class="p-4 text-right text-red-400 font-mono">${x.alacak > 0 ? x.alacak.toLocaleString('tr-TR', {minimumFractionDigits:2}) : ''}</td>
+                        <td class="p-4 text-right text-blue-300 font-mono font-bold">${bakiye.toLocaleString('tr-TR', {minimumFractionDigits:2})}</td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('ekstre-guncel-bakiye').innerText = bakiye.toLocaleString('tr-TR', {minimumFractionDigits:2}) + " TL";
+            document.getElementById('ekstre-guncel-bakiye').className = `bg-gray-900 px-3 py-1 rounded text-sm font-mono border ${bakiye < 0 ? 'text-red-400 border-red-900' : 'text-green-400 border-green-900'}`;
+        }
+
+        function tTemizle(str) {
+            if (!str) return "";
+            return str.toString()
+                .replace(/ı/g, 'i').replace(/İ/g, 'I')
+                .replace(/ş/g, 's').replace(/Ş/g, 'S')
+                .replace(/ğ/g, 'g').replace(/Ğ/g, 'G')
+                .replace(/ç/g, 'c').replace(/Ç/g, 'C')
+                .replace(/ö/g, 'o').replace(/Ö/g, 'O')
+                .replace(/ü/g, 'u').replace(/Ü/g, 'U')
+                .replace(/&/g, ''); 
+        }
+
+        function downloadEkstrePDF() {
+            if (filteredEkstreData.length === 0) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'pt', 'a4');
+            
+            const title = tTemizle(document.getElementById('ekstre-baslik').innerText);
+            doc.setFontSize(18);
+            doc.text("RHOEA_ A.S.", 40, 40);
+            doc.setFontSize(14);
+            doc.text(title, 40, 60);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("Tarih: " + new Date().toLocaleDateString('tr-TR'), 40, 75);
+
+            let bodyData = [];
+            let currentBakiye = 0;
+            filteredEkstreData.forEach(x => {
+                currentBakiye += (x.borc - x.alacak);
+                bodyData.push([
+                    x.tarih, 
+                    x.no.toString(), 
+                    tTemizle(x.aciklama), 
+                    x.borc > 0 ? x.borc.toLocaleString('tr-TR',{minimumFractionDigits:2}) : "", 
+                    x.alacak > 0 ? x.alacak.toLocaleString('tr-TR',{minimumFractionDigits:2}) : "", 
+                    currentBakiye.toLocaleString('tr-TR',{minimumFractionDigits:2})
+                ]);
+            });
+
+            doc.autoTable({
+                startY: 90,
+                head: [['Tarih', 'Fis No', 'Aciklama', 'Borc (+)', 'Alacak (-)', 'Bakiye']],
+                body: bodyData,
+                theme: 'striped',
+                headStyles: { fillColor: [55, 65, 81] },
+                styles: { fontSize: 8 },
+                columnStyles: {
+                    3: { halign: 'right', textColor: [0, 150, 0] },
+                    4: { halign: 'right', textColor: [200, 0, 0] },
+                    5: { halign: 'right', fontStyle: 'bold' }
+                }
+            });
+
+            doc.save('Ekstre_' + title.replace(/\s+/g, '_') + '.pdf');
+        }
+
+        function sortRapor(col) {
+            if (raporSort.col === col) {
+                raporSort.asc = !raporSort.asc;
+            } else {
+                raporSort.col = col;
+                raporSort.asc = true;
+            }
+            renderRaporList();
+        }
+
+        function getirRapor() {
+            const bas = document.getElementById('rapor-bas').value;
+            const bit = document.getElementById('rapor-bit').value;
+            const isAllCari = selectedRaporCaris.size === 0;
+            const yon = document.getElementById('rapor-yon').value;
+            
+            raporFilteredData = [];
+            hareketGruplari.forEach(g => {
+                const gTarih = g.tarih.split('.').reverse().join('-');
+                if (bas && gTarih < bas) return;
+                if (bit && gTarih > bit) return;
+                
+                (g.kalemler || []).forEach(k => {
+                    if (!isAllCari && !selectedRaporCaris.has(k.cariAd)) return;
+                    if (yon === 'borc' && Number(k.borc) === 0) return;
+                    if (yon === 'alacak' && Number(k.alacak) === 0) return;
+                    
+                    raporFilteredData.push({ 
+                        tarih: g.tarih, 
+                        gTarih: gTarih, 
+                        no: g.no, 
+                        fişAd: g.ad, 
+                        aciklama: k.aciklama || '', 
+                        cariAd: k.cariAd, 
+                        borc: Number(k.borc) || 0, 
+                        alacak: Number(k.alacak) || 0 
+                    });
+                });
+            });
+            renderRaporList();
+        }
+
+        function renderRaporList() {
+            const list = document.getElementById('rapor-list');
+            list.innerHTML = "";
+            let tBorc = 0; let tAlacak = 0; let bakiye = 0;
+            
+            raporFilteredData.sort((a, b) => {
+                let vA, vB;
+                if (raporSort.col === 'tarih') { vA = a.gTarih; vB = b.gTarih; }
+                else if (raporSort.col === 'fişNo') { vA = a.no; vB = b.no; }
+                else { vA = a.gTarih; vB = b.gTarih; }
+
+                if (vA < vB) return raporSort.asc ? -1 : 1;
+                if (vA > vB) return raporSort.asc ? 1 : -1;
+                if (a.no < b.no) return raporSort.asc ? -1 : 1;
+                if (a.no > b.no) return raporSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            if (raporFilteredData.length === 0) {
+                list.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">Kayıt bulunamadı.</td></tr>`;
+            } else {
+                raporFilteredData.forEach(item => {
+                    tBorc += item.borc; 
+                    tAlacak += item.alacak;
+                    bakiye += (item.borc - item.alacak);
+                    list.innerHTML += `
+                        <tr class="border-b border-gray-800 hover:bg-gray-700">
+                            <td class="p-4 text-xs text-gray-400 whitespace-nowrap">${item.tarih}</td>
+                            <td class="p-4 font-bold text-gray-200">#${item.no} - ${item.fişAd} <br><span class="text-[10px] text-gray-500 font-normal">${item.aciklama||''}</span></td>
+                            <td class="p-4 text-blue-300 font-bold">${item.cariAd}</td>
+                            <td class="p-4 text-right text-green-400 font-mono">${item.borc>0 ? item.borc.toLocaleString('tr-TR', {minimumFractionDigits:2}) : ''}</td>
+                            <td class="p-4 text-right text-red-400 font-mono">${item.alacak>0 ? item.alacak.toLocaleString('tr-TR', {minimumFractionDigits:2}) : ''}</td>
+                            <td class="p-4 text-right text-blue-300 font-mono font-bold">${bakiye.toLocaleString('tr-TR', {minimumFractionDigits:2})}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            document.getElementById('rapor-top-borc').innerText = tBorc.toLocaleString('tr-TR', {minimumFractionDigits:2});
+            document.getElementById('rapor-top-alacak').innerText = tAlacak.toLocaleString('tr-TR', {minimumFractionDigits:2});
+        }
+
+        async function sendRaporPDFMail() {
+            if (!isAdmin()) { showToast('⚠️ Yetki yok.'); return; }
+            const mailAddr = document.getElementById('pdf-mail-input').value.trim();
+            if (!mailAddr) { showToast('⚠️ Lütfen mail adresi girin!'); return; }
+            if (raporFilteredData.length === 0) { showToast('⚠️ Önce rapor oluşturun!'); return; }
+
+            // PDF base64 oluştur
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'pt', 'a4');
+            doc.setFontSize(18);
+            doc.text("RHOEA_ A.S. - Genel Rapor", 40, 40);
+            doc.setFontSize(10); doc.setTextColor(100);
+            doc.text("Tarih: " + new Date().toLocaleDateString('tr-TR'), 40, 60);
+            let bodyData = [], currentBakiye = 0;
+            raporFilteredData.forEach(x => {
+                currentBakiye += (x.borc - x.alacak);
+                bodyData.push([
+                    x.tarih, tTemizle(x.aciklama), tTemizle(x.cariAd),
+                    x.borc > 0 ? x.borc.toLocaleString('tr-TR',{minimumFractionDigits:2}) : "",
+                    x.alacak > 0 ? x.alacak.toLocaleString('tr-TR',{minimumFractionDigits:2}) : "",
+                    currentBakiye.toLocaleString('tr-TR',{minimumFractionDigits:2})
+                ]);
+            });
+            doc.autoTable({
+                startY: 80,
+                head: [['Tarih','Aciklama','Hesap/Cari','Borc (+)','Alacak (-)','Bakiye']],
+                body: bodyData, theme: 'striped',
+                headStyles: { fillColor: [55,65,81] },
+                styles: { fontSize: 8 },
+                columnStyles: { 3:{halign:'right',textColor:[0,150,0]}, 4:{halign:'right',textColor:[200,0,0]}, 5:{halign:'right',fontStyle:'bold'} }
+            });
+            const pdfBase64 = doc.output('datauristring').split(',')[1];
+
+            showToast('📧 Mail gönderiliyor...');
+            await sendNotify(
+                mailAddr,
+                mailAddr,
+                'Rhoea — Genel Rapor',
+                'Ekte Rhoea genel raporu bulunmaktadır. Rapor tarihi: ' + new Date().toLocaleDateString('tr-TR')
+            );
+            showToast('✅ Mail gönderildi: ' + mailAddr);
+        }
+
+        function downloadRaporPDF() {
+            if (raporFilteredData.length === 0) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'pt', 'a4'); 
+            
+            doc.setFontSize(18);
+            doc.text("RHOEA_ A.S. - Genel Rapor", 40, 40);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("Tarih: " + new Date().toLocaleDateString('tr-TR'), 40, 60);
+
+            let bodyData = [];
+            let currentBakiye = 0;
+            raporFilteredData.forEach(x => {
+                currentBakiye += (x.borc - x.alacak);
+                bodyData.push([
+                    x.tarih, 
+                    tTemizle(x.aciklama), 
+                    tTemizle(x.cariAd),
+                    x.borc > 0 ? x.borc.toLocaleString('tr-TR',{minimumFractionDigits:2}) : "", 
+                    x.alacak > 0 ? x.alacak.toLocaleString('tr-TR',{minimumFractionDigits:2}) : "", 
+                    currentBakiye.toLocaleString('tr-TR',{minimumFractionDigits:2})
+                ]);
+            });
+
+            doc.autoTable({
+                startY: 80,
+                head: [['Tarih', 'Aciklama', 'Hesap/Cari', 'Borc (+)', 'Alacak (-)', 'Bakiye']],
+                body: bodyData,
+                theme: 'striped',
+                headStyles: { fillColor: [55, 65, 81] },
+                styles: { fontSize: 8 },
+                columnStyles: {
+                    3: { halign: 'right', textColor: [0, 150, 0] },
+                    4: { halign: 'right', textColor: [200, 0, 0] },
+                    5: { halign: 'right', fontStyle: 'bold' }
+                }
+            });
+
+            doc.save('Genel_Rapor.pdf');
+        }
+
+
+
+        // ═══════════════════════════════════════════════════════
+        // KULLANICI YÖNETİM SİSTEMİ
+        // ═══════════════════════════════════════════════════════
+        // ═══════════════════════════════════════════════════════════
+        // EmailJS Config
+        const EJS_PUBLIC_KEY = 'Ldq_OuvK5ODs8BX-v';
+        const EJS_SERVICE_ID = 'service_62jinar';
+        const EJS_TPL_NOTIFY = 'template_bo37do4';
+        const ADMIN_EMAIL    = 'furkanrecepsekerci@gmail.com';
+        // ═══════════════════════════════════════════════════════════
+
+        async function sendNotify(to, name, baslik, mesaj) {
+            try {
+                await emailjs.send(EJS_SERVICE_ID, EJS_TPL_NOTIFY, {
+                    to_email: to, user_name: name,
+                    baslik: baslik, mesaj: mesaj
+                });
+            } catch(e) { console.error('Notify mail hatası:', e); }
+        }
+
+        let rhoeaUsers = [];
+        let pendingRegs = [];
+        let currentKmPerms = { mahkumlar: [], kasalar: [], hareketler: false, raporlar: false };
+
+        function initUserSystem() {
+            // EmailJS init
+            rhoeaUsers = JSON.parse(localStorage.getItem('rhoeaUsers')) || [];
+            pendingRegs = JSON.parse(localStorage.getItem('rhoeaPendingRegs')) || [];
+
+            // Admin yoksa oluştur
+            if (!rhoeaUsers.find(u => u.username === 'admin')) {
+                rhoeaUsers.push({
+                    id: 1, username: 'admin', password: 'admin12',
+                    email: ADMIN_EMAIL, role: 'admin', status: 'active',
+                    permissions: { mahkumlar: 'all', kasalar: 'all', hareketler: true, raporlar: true }
+                });
+                saveUsers();
+            }
+        }
+
+        function saveUsers() {
+            localStorage.setItem('rhoeaUsers', JSON.stringify(rhoeaUsers));
+        }
+
+        function savePendingRegs() {
+            localStorage.setItem('rhoeaPendingRegs', JSON.stringify(pendingRegs));
+        }
+
+        function getCurrentUserObj() {
+            const uname = sessionStorage.getItem('rhoeaUser') || 'admin';
+            // Eğer rhoeaUsers henüz yüklenmemişse localStorage'dan oku
+            if (!rhoeaUsers || rhoeaUsers.length === 0) {
+                rhoeaUsers = JSON.parse(localStorage.getItem('rhoeaUsers')) || [];
+            }
+            const found = rhoeaUsers.find(u => u.username === uname);
+            if (found) return found;
+            // Admin fallback
+            return { username: uname, role: 'admin', permissions: { mahkumlar: 'all', kasalar: 'all', hareketler: true, raporlar: true } };
+        }
+
+        function applyPermissions() {
+            const user = getCurrentUserObj();
+            const admin = user.role === 'admin';
+
+            // Kullanıcı yönetimi sadece admin'e
+            const kSec = document.getElementById('sidebar-kullanici-section');
+            const kLink = document.getElementById('sidebar-kullanici-link');
+            if (kSec) kSec.style.display = admin ? '' : 'none';
+            if (kLink) kLink.style.display = admin ? '' : 'none';
+
+            if (!admin) {
+                const perms = user.permissions || {};
+                const hLink = document.querySelector("a[onclick*='hareketler']");
+                if (hLink) hLink.style.display = perms.hareketler ? '' : 'none';
+                const rLink = document.querySelector("a[onclick*='raporlar']");
+                if (rLink) rLink.style.display = perms.raporlar ? '' : 'none';
+            }
+
+            // Stat kartları sadece admin
+            const adminStats = document.getElementById('admin-stats');
+            if (adminStats) adminStats.style.display = admin ? '' : 'none';
+
+            // Mahkum ekle butonu sadece admin
+            const btnMahkum = document.getElementById('btn-mahkum-ekle');
+            if (btnMahkum) btnMahkum.style.display = admin ? '' : 'none';
+
+            // Header kullanıcı adı
+            const headerUname = document.getElementById('header-username');
+            if (headerUname) {
+                headerUname.textContent = getCurrentUser().toUpperCase();
+                headerUname.style.display = 'block';
+            }
+        }
+
+        // ── Kullanıcılar Sayfası ──
+        function initKullanicilar() {
+            renderPendingRegs();
+            renderKullanicilar();
+        }
+
+        function renderKullanicilar() {
+            const tbody = document.getElementById('kullanici-list');
+            const nonAdmins = rhoeaUsers.filter(u => u.username !== 'admin');
+            if (nonAdmins.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Henüz kullanıcı yok.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = nonAdmins.map(u => `
+                <tr class="table-row border-b border-gray-800 transition-colors">
+                    <td class="p-4 font-bold text-gray-200">${u.username}</td>
+                    <td class="p-4 text-gray-400 text-sm">${u.email || '—'}</td>
+                    <td class="p-4"><span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full ${u.status === 'active' ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}">${u.status === 'active' ? 'Aktif' : 'Pasif'}</span></td>
+                    <td class="p-4 text-center">
+                        <button onclick="openKullaniciModal('${u.id}')" class="text-[10px] bg-gray-700 px-3 py-1 rounded-md font-bold uppercase hover:bg-gray-600">DÜZENLE</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPendingRegs() {
+            const section = document.getElementById('pending-regs-section');
+            const list = document.getElementById('pending-regs-list');
+            // pending olanları inceleniyor yap
+            pendingRegs.forEach(r => { if (r.status === 'pending') { r.status = 'inceleniyor'; } });
+            savePendingRegs();
+            // localStorage'ı da güncelle
+            const lsPending = JSON.parse(localStorage.getItem('rhoeaPendingRegs')) || [];
+            lsPending.forEach(r => { if (r.status === 'pending') r.status = 'inceleniyor'; });
+            localStorage.setItem('rhoeaPendingRegs', JSON.stringify(lsPending));
+            const pending = pendingRegs.filter(r => r.status === 'inceleniyor');
+            section.classList.toggle('hidden', pending.length === 0);
+            list.innerHTML = pending.map(r => `
+                <div class="card p-4 rounded-xl border border-gray-700">
+                    <div class="flex justify-between items-start flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="font-bold text-white text-lg">${r.username}</div>
+                            <div class="text-xs text-gray-400">${r.email} · ${r.date}</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveReg('${r.id}')" class="text-xs bg-green-600 px-3 py-2 rounded-lg font-bold hover:bg-green-700">ONAYLA</button>
+                            <button onclick="rejectReg('${r.id}')" class="text-xs bg-red-600 px-3 py-2 rounded-lg font-bold hover:bg-red-700">REDDET</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-sm border-t border-gray-700 pt-3">
+                        <div><span class="text-gray-500 text-xs uppercase">Kullanıcı Adı</span><div class="text-white mt-1">${r.username}</div></div>
+                        <div><span class="text-gray-500 text-xs uppercase">E-posta</span><div class="text-white mt-1">${r.email}</div></div>
+                        <div class="col-span-2">
+                            <span class="text-gray-500 text-xs uppercase">Şifre</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span id="pw-${r.id}" class="text-white font-mono tracking-widest">••••••••</span>
+                                <button class="text-xs text-gray-400 hover:text-white bg-gray-700 px-2 py-1 rounded select-none"
+                                    onmousedown="document.getElementById('pw-${r.id}').textContent='${r.password}'"
+                                    onmouseup="document.getElementById('pw-${r.id}').textContent='••••••••'"
+                                    onmouseleave="document.getElementById('pw-${r.id}').textContent='••••••••'"
+                                    ontouchstart="document.getElementById('pw-${r.id}').textContent='${r.password}'"
+                                    ontouchend="document.getElementById('pw-${r.id}').textContent='••••••••'">
+                                    👁 Basılı Tut
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function approveReg(id) {
+            const reg = pendingRegs.find(r => r.id === id);
+            if (!reg) return;
+            reg.status = 'approved';
+            const lsPending = JSON.parse(localStorage.getItem('rhoeaPendingRegs')) || [];
+            const lsIdx = lsPending.findIndex(r => r.id === id);
+            if (lsIdx > -1) { lsPending[lsIdx].status = 'approved'; localStorage.setItem('rhoeaPendingRegs', JSON.stringify(lsPending)); }
+            // Kullanıcı adıyla aynı isimde otomatik cari oluştur
+            const existingCari = cariler.find(c => c.ad === reg.username);
+            const newCariId = Date.now();
+            if (!existingCari) {
+                cariler.push({ id: newCariId, ad: reg.username, tur: 'Mahkum' });
+                localStorage.setItem('cariler', JSON.stringify(cariler));
+            }
+            const newUser = {
+                id: Date.now() + 1,
+                username: reg.username,
+                password: reg.password,
+                email: reg.email,
+                role: 'user',
+                status: 'active',
+                permissions: { mahkumlar: [reg.username], kasalar: [], hareketler: false, raporlar: true }
+            };
+            rhoeaUsers.push(newUser);
+            saveUsers();
+            savePendingRegs();
+            // E-posta gönder
+            try {
+                await sendNotify(reg.email, reg.username, 'Kayıt Talebiniz Onaylandı', 'Kayıt talebiniz onaylanmıştır. Artık sisteme giriş yapabilirsiniz.');
+            } catch(e) { console.log('Email err:', e); }
+            renderPendingRegs();
+            renderKullanicilar();
+            showToast('✅ ' + reg.username + ' onaylandı.');
+        }
+
+        async function rejectReg(id) {
+            const reg = pendingRegs.find(r => r.id === id);
+            if (!reg) return;
+            reg.status = 'rejected';
+            savePendingRegs();
+            // localStorage'daki pending listesini de güncelle
+            const lsPending = JSON.parse(localStorage.getItem('rhoeaPendingRegs')) || [];
+            const lsIdx = lsPending.findIndex(r => r.id === id);
+            if (lsIdx > -1) { lsPending[lsIdx].status = 'rejected'; localStorage.setItem('rhoeaPendingRegs', JSON.stringify(lsPending)); }
+            try {
+                await sendNotify(reg.email, reg.username, 'Kayıt Talebiniz Reddedildi', 'Kayıt talebiniz maalesef reddedilmiştir. Daha fazla bilgi için yönetici ile iletişime geçiniz.');
+            } catch(e) { console.log('Email err:', e); }
+            renderPendingRegs();
+            showToast('❌ ' + reg.username + ' reddedildi.');
+        }
+
+        // ── Modal Tab ──
+        function switchKmTab(tab) {
+            document.getElementById('km-panel-bilgiler').classList.toggle('hidden', tab !== 'bilgiler');
+            document.getElementById('km-panel-yetkiler').classList.toggle('hidden', tab !== 'yetkiler');
+            document.getElementById('km-tab-bilgiler').className = `flex-1 py-3 text-sm font-bold border-b-2 ${tab==='bilgiler' ? 'text-purple-400 border-purple-500' : 'text-gray-400 border-transparent'}`;
+            document.getElementById('km-tab-yetkiler').className = `flex-1 py-3 text-sm font-bold border-b-2 ${tab==='yetkiler' ? 'text-purple-400 border-purple-500' : 'text-gray-400 border-transparent'}`;
+        }
+
+        function openKullaniciModal(userId) {
+            currentKmPerms = { mahkumlar: [], kasalar: [], hareketler: false, raporlar: false };
+            document.getElementById('km-id').value = userId || '';
+            document.getElementById('km-username').value = '';
+            document.getElementById('km-password').value = '';
+            document.getElementById('km-email').value = '';
+            document.getElementById('km-delete-btn').classList.add('hidden');
+
+            if (userId) {
+                const u = rhoeaUsers.find(x => x.id == userId);
+                if (u) {
+                    document.getElementById('km-baslik').innerText = 'Kullanıcı Düzenle';
+                    document.getElementById('km-username').value = u.username;
+                    document.getElementById('km-email').value = u.email || '';
+                    document.getElementById('km-password').value = u.password || '';
+                    document.getElementById('km-delete-btn').classList.remove('hidden');
+                    const loadedPerms = JSON.parse(JSON.stringify(u.permissions || { mahkumlar: [], kasalar: [], hareketler: false, raporlar: false }));
+                    // Admin role ise _isAdmin işaretle
+                    loadedPerms._isAdmin = u.role === 'admin';
+                    currentKmPerms = loadedPerms;
+                }
+            } else {
+                document.getElementById('km-baslik').innerText = 'Yeni Kullanıcı';
+            }
+
+            // Mahkum chip'lerini oluştur
+            buildMahkumChips();
+            refreshPermChips();
+            switchKmTab('bilgiler');
+            document.getElementById('kullanici-modal').classList.remove('hidden');
+        }
+
+        function buildMahkumChips() {
+            const container = document.getElementById('perm-mahkumlar');
+            const mahkumlar = cariler.filter(c => c.tur === 'Mahkum');
+            if (mahkumlar.length === 0) {
+                container.innerHTML = '<span class="text-xs text-gray-600">Henüz mahkum yok.</span>';
+                return;
+            }
+            container.innerHTML = mahkumlar.map(c => `
+                <button onclick="togglePerm('mahkumlar','${c.ad}')" id="perm-mahkum-${c.id}"
+                    class="perm-chip px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500 transition">
+                    ${c.ad}
+                </button>
+            `).join('');
+        }
+
+        function togglePerm(type, value) {
+            if (type === 'admin') {
+                currentKmPerms._isAdmin = !currentKmPerms._isAdmin;
+            } else if (type === 'mahkumlar') {
+                const arr = currentKmPerms.mahkumlar;
+                const idx = arr.indexOf(value);
+                if (idx > -1) arr.splice(idx, 1);
+                else arr.push(value);
+            } else if (type === 'kasalar') {
+                const arr = currentKmPerms.kasalar;
+                const idx = arr.indexOf(value);
+                if (idx > -1) arr.splice(idx, 1);
+                else arr.push(value);
+            } else if (type === 'hareketler') {
+                currentKmPerms.hareketler = !currentKmPerms.hareketler;
+            } else if (type === 'raporlar') {
+                currentKmPerms.raporlar = !currentKmPerms.raporlar;
+            }
+            refreshPermChips();
+        }
+
+        function refreshPermChips() {
+            // Mahkumlar
+            cariler.filter(c => c.tur === 'Mahkum').forEach(c => {
+                const btn = document.getElementById('perm-mahkum-' + c.id);
+                if (!btn) return;
+                const sel = currentKmPerms.mahkumlar.includes(c.ad);
+                btn.className = `perm-chip px-3 py-2 rounded-lg text-xs font-bold border transition ${sel ? 'bg-purple-600 border-purple-400 text-white' : 'border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500'}`;
+            });
+            // Kasalar
+            const nakit = currentKmPerms.kasalar.includes('Nakit Kasa');
+            const kredi = currentKmPerms.kasalar.includes('Kredi Kartı');
+            const bNakit = document.getElementById('perm-kasa-nakit');
+            const bKredi = document.getElementById('perm-kasa-kredi');
+            if (bNakit) bNakit.className = `perm-chip px-3 py-2 rounded-lg text-xs font-bold border transition ${nakit ? 'bg-purple-600 border-purple-400 text-white' : 'border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500'}`;
+            if (bKredi) bKredi.className = `perm-chip px-3 py-2 rounded-lg text-xs font-bold border transition ${kredi ? 'bg-purple-600 border-purple-400 text-white' : 'border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500'}`;
+            // Diğer
+            const bH = document.getElementById('perm-hareketler');
+            const bR = document.getElementById('perm-raporlar');
+            const bA = document.getElementById('perm-admin');
+            if (bH) bH.className = `perm-chip px-3 py-2 rounded-lg text-xs font-bold border transition ${currentKmPerms.hareketler ? 'bg-purple-600 border-purple-400 text-white' : 'border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500'}`;
+            if (bR) bR.className = `perm-chip px-3 py-2 rounded-lg text-xs font-bold border transition ${currentKmPerms.raporlar ? 'bg-purple-600 border-purple-400 text-white' : 'border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500'}`;
+            if (bA) bA.className = `perm-chip px-3 py-2 rounded-lg text-xs font-bold border transition ${currentKmPerms._isAdmin ? 'bg-red-600 border-red-400 text-white' : 'border-gray-600 text-gray-400 bg-gray-700 hover:border-red-500'}`;
+        }
+
+        async function saveKullanici() {
+            const id = document.getElementById('km-id').value;
+            const username = document.getElementById('km-username').value.trim();
+            const password = document.getElementById('km-password').value;
+            const email = document.getElementById('km-email').value.trim();
+
+            if (!username) { showToast('⚠️ Kullanıcı adı zorunlu!'); return; }
+            if (!id && !password) { showToast('⚠️ Şifre zorunlu!'); return; }
+            if (!email) { showToast('⚠️ E-posta zorunlu!'); return; }
+
+            if (id) {
+                // Düzenleme
+                const idx = rhoeaUsers.findIndex(u => u.id == id);
+                if (idx > -1) {
+                    rhoeaUsers[idx].username = username;
+                    rhoeaUsers[idx].email = email;
+                    if (password) rhoeaUsers[idx].password = password;
+                    // _isAdmin seçiliyse role admin yap, perms temizle
+                    if (currentKmPerms._isAdmin) {
+                        rhoeaUsers[idx].role = 'admin';
+                        rhoeaUsers[idx].permissions = { mahkumlar: 'all', kasalar: 'all', hareketler: true, raporlar: true };
+                    } else {
+                        rhoeaUsers[idx].role = 'user';
+                        const p = { ...currentKmPerms };
+                        delete p._isAdmin;
+                        rhoeaUsers[idx].permissions = p;
+                    }
+                }
+                saveUsers();
+                closeModal('kullanici-modal');
+                renderKullanicilar();
+                showToast('✅ Kullanıcı güncellendi.');
+            } else {
+                // Yeni kullanıcı
+                if (rhoeaUsers.find(u => u.username === username)) {
+                    showToast('⚠️ Bu kullanıcı adı zaten var!'); return;
+                }
+                // Admin seçildiyse role admin yap
+                const finalRole = currentKmPerms._isAdmin ? 'admin' : 'user';
+                const finalPerms = currentKmPerms._isAdmin 
+                    ? { mahkumlar: 'all', kasalar: 'all', hareketler: true, raporlar: true }
+                    : { ...currentKmPerms };
+                delete finalPerms._isAdmin;
+                // Kullanıcı adıyla aynı isimde otomatik cari oluştur
+                if (!cariler.find(c => c.ad === username)) {
+                    cariler.push({ id: Date.now(), ad: username, tur: 'Mahkum' });
+                    localStorage.setItem('cariler', JSON.stringify(cariler));
+                }
+                // Eğer perms.mahkumlar boşsa kullanıcı adını ekle
+                if (!currentKmPerms._isAdmin && Array.isArray(finalPerms.mahkumlar) && !finalPerms.mahkumlar.includes(username)) {
+                    finalPerms.mahkumlar.push(username);
+                    finalPerms.raporlar = true;
+                }
+                rhoeaUsers.push({
+                    id: Date.now() + 1, username, password, email,
+                    role: finalRole, status: 'active',
+                    permissions: finalPerms
+                });
+                saveUsers();
+                closeModal('kullanici-modal');
+                renderKullanicilar();
+                showToast('✅ Kullanıcı oluşturuldu, mail gönderiliyor…');
+
+                // Hoş geldin maili gönder
+                const mesaj = `rhoea.xyz ye kullanıcı yönetim ekibi tarafından oluşturulmuştur.\n\nKullanıcı adı: ${username}\nE-posta: ${email}\nŞifre: ${password}`;
+                await sendNotify(email, username, 'Hoş Geldiniz', mesaj);
+                showToast('✅ Hoş geldin maili gönderildi.');
+            }
+        }
+
+        function deleteKullanici() {
+            const id = document.getElementById('km-id').value;
+            if (!confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')) return;
+            rhoeaUsers = rhoeaUsers.filter(u => u.id != id);
+            saveUsers();
+            closeModal('kullanici-modal');
+            renderKullanicilar();
+            showToast('Kullanıcı silindi.');
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // DESTEK TALEBİ SİSTEMİ
+        // ═══════════════════════════════════════════════════════
+        let destekTalepleri = JSON.parse(localStorage.getItem('destekTalepleri')) || [];
+        let currentDestekId = null;
+        let dtFotoBase64 = [];
+
+        function getCurrentUser() {
+            return sessionStorage.getItem('rhoeaUser') || localStorage.getItem('rhoeaUserPersist') || 'admin';
+        }
+
+        function isAdmin() {
+            const u = getCurrentUserObj();
+            return u.role === 'admin';
+        }
+
+        function saveDestek() {
+            localStorage.setItem('destekTalepleri', JSON.stringify(destekTalepleri));
+        }
+
+        function getDestekDurumBadge(durum) {
+            const map = {
+                'gonderildi':   { cls: 'bg-blue-600/20 text-blue-300 border border-blue-600',       label: 'Gönderildi' },
+                'inceleniyor':  { cls: 'bg-yellow-600/20 text-yellow-300 border border-yellow-600', label: 'İnceleniyor' },
+                'yanitlandi':   { cls: 'bg-purple-600/20 text-purple-300 border border-purple-600', label: 'Yanıtlandı' },
+                'onaylandi':    { cls: 'bg-green-600/20 text-green-300 border border-green-600',    label: 'Onaylandı' },
+                'reddedildi':   { cls: 'bg-red-600/20 text-red-300 border border-red-600',          label: 'Reddedildi' },
+            };
+            const d = map[durum] || map['gonderildi'];
+            return `<span class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full ${d.cls}">${d.label}</span>`;
+        }
+
+        function initDestek() {
+            const adminBar = document.getElementById('destek-admin-bar');
+            if (isAdmin()) {
+                adminBar.classList.remove('hidden');
+                // Filtre: hem mahkumlardan hem de kayıtlı kullanıcılardan oluştur
+                const mahkumlar = cariler.filter(c => c.tur === 'Mahkum').map(c => c.ad);
+                const kayitliKullanicilar = (rhoeaUsers || []).filter(u => u.role !== 'admin').map(u => u.username);
+                const hepsi = [...new Set([...mahkumlar, ...kayitliKullanicilar])];
+                const sel = document.getElementById('destek-filtre-kullanici');
+                sel.innerHTML = '<option value="">Tüm Kullanıcılar</option>' +
+                    hepsi.map(k => `<option value="${k}">${k}</option>`).join('');
+            } else {
+                adminBar.classList.add('hidden');
+            }
+            renderDestekList();
+        }
+
+        function renderDestekList() {
+            const container = document.getElementById('destek-list');
+            const user = getCurrentUser();
+            const admin = isAdmin();
+            const filtreDurum = admin ? (document.getElementById('destek-filtre-durum')?.value || '') : '';
+            const filtreKullanici = admin ? (document.getElementById('destek-filtre-kullanici')?.value || '') : '';
+
+            let liste = admin ? [...destekTalepleri] : destekTalepleri.filter(t => t.kullanici === user);
+            if (filtreDurum) liste = liste.filter(t => t.durum === filtreDurum);
+            if (filtreKullanici) liste = liste.filter(t => t.kullanici === filtreKullanici);
+            liste.sort((a, b) => b.no - a.no);
+
+            if (liste.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-16">Henüz destek talebi bulunmuyor.</div>';
+                return;
+            }
+
+            container.innerHTML = liste.map(t => `
+                <div class="card p-5 rounded-xl border border-gray-700 hover:border-indigo-500 transition">
+                    <div class="flex justify-between items-start flex-wrap gap-2" onclick="openDestekDetay(${t.id})" style="cursor:pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-1 rounded">#${t.no}</span>
+                            <span class="font-bold text-white">${t.kategori || ''} ${t.islem ? '— ' + t.islem : ''}</span>
+                        </div>
+                        ${getDestekDurumBadge(t.durum)}
+                    </div>
+                    <div class="mt-2 text-xs text-gray-400 flex gap-4 flex-wrap" onclick="openDestekDetay(${t.id})" style="cursor:pointer">
+                        <span>👤 ${t.kullanici}</span>
+                        <span>📅 ${t.tarih}</span>
+                        <span>💬 ${(t.yanitlar || []).length} yanıt</span>
+                        ${t.fotolar?.length ? `<span>📷 ${t.fotolar.length} fotoğraf</span>` : ''}
+                    </div>
+                    <div class="mt-2 text-sm text-gray-400 mb-3" onclick="openDestekDetay(${t.id})" style="cursor:pointer">${t.aciklama}</div>
+                    ${t.durum === 'gonderildi' ? `<button onclick="event.stopPropagation();deleteDestek(${t.id})" class="text-[10px] text-red-400 hover:text-red-300 border border-red-900 px-2 py-1 rounded transition">Sil</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        let aktifDestekKategori = '';
+        let dtFotoBase64Map = { itiraz: [], oneri: [], yardim: [], diger: [] };
+
+        function setDestekKategori(kat) {
+            aktifDestekKategori = kat;
+            ['itiraz','oneri','yardim','diger'].forEach(k => {
+                const btn = document.getElementById('kat-' + k);
+                const panel = document.getElementById('dt-panel-' + k);
+                if (k === kat) {
+                    btn.className = btn.className.replace('border-gray-600 text-gray-400 bg-gray-700', 'border-indigo-500 text-white bg-indigo-600');
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = btn.className.replace('border-indigo-500 text-white bg-indigo-600', 'border-gray-600 text-gray-400 bg-gray-700');
+                    panel.classList.add('hidden');
+                }
+            });
+            // İtiraz seçilince hemen işlemleri yükle
+            if (kat === 'itiraz') filterDestekHarcamalar();
+        }
+
+
+        function deleteDestek(id) {
+            const talep = destekTalepleri.find(t => t.id === id);
+            if (!talep) return;
+            if (talep.durum === 'inceleniyor') {
+                showToast('⚠️ Destek talebi inceleniyor, silinemez!'); return;
+            }
+            if (talep.durum === 'onaylandi' || talep.durum === 'reddedildi') {
+                showToast('⚠️ Bu destek talebi sonuçlanmıştır, silinemez!'); return;
+            }
+            if (!confirm('Destek talebini silmek istediğinize emin misiniz?')) return;
+            destekTalepleri = destekTalepleri.filter(t => t.id !== id);
+            saveDestek();
+            renderDestekList();
+            showToast('Destek talebi silindi.');
+        }
+        function openDestekModal() {
+            aktifDestekKategori = '';
+            dtFotoBase64Map = { itiraz: [], oneri: [], yardim: [], diger: [] };
+            ['itiraz','oneri','yardim','diger'].forEach(k => {
+                const btn = document.getElementById('kat-' + k);
+                if (btn) btn.className = btn.className.replace('border-indigo-500 text-white bg-indigo-600', 'border-gray-600 text-gray-400 bg-gray-700');
+                const panel = document.getElementById('dt-panel-' + k);
+                if (panel) panel.classList.add('hidden');
+                const ta = document.getElementById('dt-aciklama-' + k);
+                if (ta) ta.value = '';
+                const prev = document.getElementById('dt-foto-preview-' + k);
+                if (prev) prev.innerHTML = '';
+                const inp = document.getElementById('dt-foto-' + k);
+                if (inp) inp.value = '';
+            });
+            const tarihEl = document.getElementById('dt-tarih');
+            if (tarihEl) tarihEl.value = '';
+            const selEl = document.getElementById('dt-harcama');
+            if (selEl) selEl.innerHTML = '<option value="">-- İşlem seçin (isteğe bağlı) --</option>';
+            document.getElementById('destek-modal').classList.remove('hidden');
+        }
+
+        function filterDestekHarcamalar() {
+            const tarihEl = document.getElementById('dt-tarih');
+            const sel = document.getElementById('dt-harcama');
+            const tarih = tarihEl ? tarihEl.value : '';
+            const user = getCurrentUser();
+            // Kullanıcı adıyla aynı isimli cariyi bul
+            const userCari = cariler.find(c => c.ad === user);
+            const userCariAd = userCari ? userCari.ad : user;
+
+            let matched = [];
+            hareketGruplari.forEach(g => {
+                if (tarih) {
+                    const [y,mo,d] = tarih.split('-');
+                    const tarihTR = d + '.' + mo + '.' + y;
+                    if (g.tarih !== tarihTR) return;
+                }
+                (g.kalemler || []).forEach(k => {
+                    // Admin hepsini görür, kullanıcı sadece kendi cari adıyla eşleşeni
+                    if (!isAdmin() && k.cariAd !== userCariAd) return;
+                    matched.push({
+                        label: `#${g.no} ${g.ad} — ${g.tarih} — ${k.cariAd} ${k.borc > 0 ? k.borc + ' TL Borç' : k.alacak + ' TL Alacak'}`,
+                        value: `#${g.no} ${g.ad} (${g.tarih})`
+                    });
+                });
+            });
+
+            if (sel) {
+                sel.innerHTML = '<option value="">-- İşlem seçin (isteğe bağlı) --</option>';
+                if (matched.length === 0) {
+                    sel.innerHTML += '<option value="" disabled>İşlem bulunamadı</option>';
+                } else {
+                    sel.innerHTML += matched.map(x => `<option value="${x.value}">${x.label}</option>`).join('');
+                }
+            }
+        }
+
+        function previewDestekFoto(kat) {
+            const input = document.getElementById('dt-foto-' + kat);
+            const preview = document.getElementById('dt-foto-preview-' + kat);
+            if (!input || !preview) return;
+            dtFotoBase64Map[kat] = [];
+            preview.innerHTML = '';
+            Array.from(input.files).forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    dtFotoBase64Map[kat][idx] = e.target.result;
+                    const div = document.createElement('div');
+                    div.innerHTML = `<img src="${e.target.result}" class="w-20 h-20 object-cover rounded-lg border border-gray-600">`;
+                    preview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function saveDestekTalebi() {
+            if (!aktifDestekKategori) { showToast('⚠️ Lütfen talep türü seçin!'); return; }
+            
+            const kat = aktifDestekKategori;
+            const aciklamaEl = document.getElementById('dt-aciklama-' + kat);
+            const aciklama = aciklamaEl ? aciklamaEl.value.trim() : '';
+            if (!aciklama) { showToast('⚠️ Lütfen açıklama yazın!'); return; }
+
+            const islem = kat === 'itiraz' ? (document.getElementById('dt-harcama')?.value || '') : '';
+            const tarihVal = kat === 'itiraz' ? (document.getElementById('dt-tarih')?.value || '') : '';
+            let tarihTR = new Date().toLocaleDateString('tr-TR');
+            if (tarihVal) {
+                const [y,mo,d] = tarihVal.split('-');
+                tarihTR = d + '.' + mo + '.' + y;
+            }
+
+            const nextNo = destekTalepleri.length > 0 ? Math.max(...destekTalepleri.map(x => x.no)) + 1 : 1;
+            const katLabel = { itiraz: 'İtiraz', oneri: 'Öneri', yardim: 'Yardım', diger: 'Diğer' }[kat];
+
+            destekTalepleri.push({
+                id: Date.now(), no: nextNo,
+                kullanici: getCurrentUser(),
+                kategori: katLabel,
+                tarih: tarihTR,
+                islem: islem,
+                aciklama: aciklama,
+                fotolar: (dtFotoBase64Map[kat] || []).filter(Boolean),
+                durum: 'gonderildi',
+                yanitlar: [],
+                olusturmaTarihi: new Date().toISOString()
+            });
+            saveDestek();
+
+            // Admin'e bildirim maili gönder
+            await sendNotify(ADMIN_EMAIL, getCurrentUser(), 'Yeni Destek Talebi #' + nextNo,
+                katLabel + ' talebi: ' + aciklama.substring(0, 100));
+
+            closeModal('destek-modal');
+            renderDestekList();
+            showToast('✅ Destek talebi gönderildi. Talep No: #' + nextNo);
+        }
+
+        function openDestekDetay(id) {
+            const talep = destekTalepleri.find(t => t.id === id);
+            if (!talep) return;
+            currentDestekId = id;
+            document.getElementById('dd-baslik').innerText = `Talep #${talep.no} — ${talep.islem}`;
+            document.getElementById('dd-durum-badge').innerHTML = getDestekDurumBadge(talep.durum);
+            document.getElementById('dd-kullanici').innerText = talep.kullanici;
+            document.getElementById('dd-tarih').innerText = talep.tarih;
+            document.getElementById('dd-islem').innerText = talep.islem;
+            document.getElementById('dd-aciklama').innerText = talep.aciklama;
+            const fotoWrap = document.getElementById('dd-foto-wrap');
+            const fotolar = document.getElementById('dd-fotolar');
+            if (talep.fotolar && talep.fotolar.length > 0) {
+                fotoWrap.classList.remove('hidden');
+                fotolar.innerHTML = talep.fotolar.map(f => `<img src="${f}" class="w-24 h-24 object-cover rounded-lg border border-gray-600 cursor-pointer hover:opacity-80" onclick="window.open('${f}','_blank')">`).join('');
+            } else {
+                fotoWrap.classList.add('hidden');
+            }
+            renderDestekYanitlar(talep);
+            const adminActions = document.getElementById('dd-admin-actions');
+            if (isAdmin()) {
+                adminActions.classList.remove('hidden');
+                if (talep.durum === 'gonderildi') {
+                    talep.durum = 'inceleniyor';
+                    saveDestek();
+                    document.getElementById('dd-durum-badge').innerHTML = getDestekDurumBadge('inceleniyor');
+                    renderDestekList();
+                }
+            } else {
+                adminActions.classList.add('hidden');
+            }
+            document.getElementById('dd-yeni-yanit').value = '';
+            document.getElementById('destek-detay-modal').classList.remove('hidden');
+        }
+
+        function renderDestekYanitlar(talep) {
+            const user = getCurrentUser();
+            const container = document.getElementById('dd-yanitlar');
+            if (!talep.yanitlar || talep.yanitlar.length === 0) {
+                container.innerHTML = '<div class="text-xs text-gray-600 italic">Henüz yanıt yok.</div>';
+                return;
+            }
+            container.innerHTML = talep.yanitlar.map(y => {
+                const benimMi = y.kullanici === user;
+                const adminMi = y.kullanici === 'admin';
+                const fotolarHtml = (y.fotolar && y.fotolar.length > 0)
+                    ? `<div class="flex flex-wrap gap-1 mt-2">${y.fotolar.map(f => `<img src="${f}" class="w-16 h-16 object-cover rounded-lg border border-gray-600 cursor-pointer hover:opacity-80" onclick="window.open('${f}','_blank')">`).join('')}</div>`
+                    : '';
+                return `
+                    <div class="flex gap-3 ${benimMi ? 'flex-row-reverse' : ''}">
+                        <div class="w-7 h-7 rounded-full ${adminMi ? 'bg-indigo-600' : 'bg-gray-600'} flex items-center justify-center text-xs font-bold flex-shrink-0">
+                            ${y.kullanici.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="${benimMi ? 'bg-indigo-900/30 border-indigo-700' : 'bg-gray-700 border-gray-600'} border rounded-xl p-3 max-w-[80%]">
+                            <div class="text-[10px] ${adminMi ? 'text-indigo-400' : 'text-gray-400'} font-bold mb-1">${adminMi ? '👑 ' : ''}${y.kullanici} · ${y.tarih}</div>
+                            <div class="text-sm text-white">${y.metin}</div>
+                            ${fotolarHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let yanitFotoBase64 = [];
+
+        function previewYanitFoto() {
+            const input = document.getElementById('dd-yanit-foto');
+            const preview = document.getElementById('dd-yanit-foto-preview');
+            yanitFotoBase64 = [];
+            preview.innerHTML = '';
+            Array.from(input.files).forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    yanitFotoBase64[idx] = e.target.result;
+                    const div = document.createElement('div');
+                    div.innerHTML = `<img src="${e.target.result}" class="w-12 h-12 object-cover rounded-lg border border-gray-600">`;
+                    preview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addDestekYanit() {
+            const metin = document.getElementById('dd-yeni-yanit').value.trim();
+            if (!metin) return;
+            const talep = destekTalepleri.find(t => t.id === currentDestekId);
+            if (!talep) return;
+            talep.yanitlar = talep.yanitlar || [];
+            talep.yanitlar.push({
+                kullanici: getCurrentUser(),
+                metin: metin,
+                tarih: new Date().toLocaleDateString('tr-TR'),
+                fotolar: [...yanitFotoBase64].filter(Boolean)
+            });
+            // Admin yanıt gönderince otomatik yanıtlandı
+            if (isAdmin() && talep.durum === 'inceleniyor') {
+                talep.durum = 'yanitlandi';
+                document.getElementById('dd-durum-badge').innerHTML = getDestekDurumBadge('yanitlandi');
+            }
+            saveDestek();
+            renderDestekYanitlar(talep);
+            document.getElementById('dd-yeni-yanit').value = '';
+            document.getElementById('dd-yanit-foto').value = '';
+            document.getElementById('dd-yanit-foto-preview').innerHTML = '';
+            yanitFotoBase64 = [];
+            renderDestekList();
+            showToast('Yanıt eklendi.');
+        }
+
+        function acilgiliHareket() {
+            const talep = destekTalepleri.find(t => t.id === currentDestekId);
+            if (!talep || !talep.islem) return;
+            // İşlem no'sunu parse et (#5 gibi)
+            const match = talep.islem.match(/#(\d+)/);
+            if (!match) { showToast('Fiş bilgisi bulunamadı.'); return; }
+            const no = parseInt(match[1]);
+            const grup = hareketGruplari.find(g => g.no === no);
+            if (!grup) { showToast('Fiş bulunamadı.'); return; }
+            // Fişi aç
+            closeModal('destek-detay-modal');
+            currentEditingHareket = JSON.parse(JSON.stringify(grup));
+            refreshDetayModal();
+            document.getElementById('hareket-detay-modal').classList.remove('hidden');
+        }
+
+        function setDestekDurum(durum) {
+            const talep = destekTalepleri.find(t => t.id === currentDestekId);
+            if (!talep) return;
+            talep.durum = durum;
+            saveDestek();
+            document.getElementById('dd-durum-badge').innerHTML = getDestekDurumBadge(durum);
+            renderDestekList();
+            const label = { inceleniyor: 'İnceleniyor', onaylandi: 'Onaylandı', reddedildi: 'Reddedildi' };
+            showToast('Durum güncellendi: ' + (label[durum] || durum));
+        }
+
+        window.onload = () => {
+            initUserSystem();
+            applyPermissions();
+            updateDashboard();
+            renderCariler();
+            // F5 sonrası aynı sayfaya dön
+            const lastPage = localStorage.getItem('rhoeaLastPage');
+            if (lastPage && lastPage !== 'home') {
+                setTimeout(() => showPage(lastPage), 100);
+            }
+        };
+
+        // Sayfa değişince localStorage'a kaydet
+        const _origShowPage = showPage;
+        showPage = function(pageId) {
+            _origShowPage(pageId);
+            localStorage.setItem('rhoeaLastPage', pageId);
+        };
+    </script>
+    <!-- Kullanıcı Yönetimi Sayfası -->
+    <section id="page-kullanicilar" class="page-content hidden absolute inset-0 z-[55] bg-[#0f172a] p-4 lg:p-8 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+            <h2 class="text-2xl font-bold uppercase tracking-widest text-purple-400">Kullanıcı Yönetimi</h2>
+            <div class="flex gap-2">
+                <button onclick="openKullaniciModal()" class="text-xs bg-purple-600 px-4 py-2 rounded-lg font-bold hover:bg-purple-700">+ KULLANICI EKLE</button>
+                <button onclick="menuAction('home')" class="text-xs bg-gray-600 px-4 py-2 rounded-lg font-bold hover:bg-gray-500">KAPAT</button>
+            </div>
+        </div>
+
+        <!-- Bekleyen Kayıt Talepleri -->
+        <div id="pending-regs-section" class="mb-8 hidden">
+            <h3 class="text-sm font-bold uppercase text-yellow-400 tracking-widest mb-3">⏳ Bekleyen Kayıt Talepleri</h3>
+            <div id="pending-regs-list" class="flex flex-col gap-3"></div>
+        </div>
+
+        <!-- Kullanıcı Listesi -->
+        <h3 class="text-sm font-bold uppercase text-gray-500 tracking-widest mb-3">Aktif Kullanıcılar</h3>
+        <div class="card rounded-xl overflow-hidden shadow-xl">
+            <table class="w-full text-left">
+                <thead class="bg-gray-800 text-xs uppercase text-gray-400">
+                    <tr>
+                        <th class="p-4">Kullanıcı Adı</th>
+                        <th class="p-4">E-posta</th>
+                        <th class="p-4">Durum</th>
+                        <th class="p-4 text-center">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="kullanici-list"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Kullanıcı Ekle/Düzenle Modal -->
+    <div id="kullanici-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[65] p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-lg border border-purple-500 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h3 id="km-baslik" class="text-lg font-bold text-purple-400">Yeni Kullanıcı</h3>
+                <button onclick="closeModal('kullanici-modal')" class="text-gray-400 hover:text-white text-2xl leading-none">✕</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-700">
+                <button onclick="switchKmTab('bilgiler')" id="km-tab-bilgiler" class="flex-1 py-3 text-sm font-bold text-purple-400 border-b-2 border-purple-500">📋 Bilgiler</button>
+                <button onclick="switchKmTab('yetkiler')" id="km-tab-yetkiler" class="flex-1 py-3 text-sm font-bold text-gray-400 border-b-2 border-transparent">🔐 Yetkiler</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6">
+                <!-- Tab: Bilgiler -->
+                <div id="km-panel-bilgiler" class="space-y-4">
+                    <input type="hidden" id="km-id">
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold uppercase block mb-1">Kullanıcı Adı</label>
+                        <input type="text" id="km-username" placeholder="kullanici_adi" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-purple-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold uppercase block mb-1">Şifre</label>
+                        <input type="password" id="km-password" placeholder="••••••••" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-purple-500">
+                        <p class="text-xs text-gray-600 mt-1">Düzenlemede boş bırakılırsa şifre değişmez.</p>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold uppercase block mb-1">E-posta <span class="text-gray-600">(2FA kodu bu adrese gider)</span></label>
+                        <input type="email" id="km-email" placeholder="ornek@email.com" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-purple-500">
+                    </div>
+                </div>
+
+                <!-- Tab: Yetkiler -->
+                <div id="km-panel-yetkiler" class="hidden space-y-6">
+                    <div>
+                        <div class="text-xs text-gray-400 font-bold uppercase mb-3">Mahkümler <span class="text-gray-600">(tıkla seç/kaldır)</span></div>
+                        <div id="perm-mahkumlar" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400 font-bold uppercase mb-3">Kasalar</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="togglePerm('kasalar','Nakit Kasa')" id="perm-kasa-nakit" class="perm-chip px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500 transition">Nakit Kasa</button>
+                            <button onclick="togglePerm('kasalar','Kredi Kartı')" id="perm-kasa-kredi" class="perm-chip px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500 transition">Kredi Kartı</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400 font-bold uppercase mb-3">Diğer Yetkiler</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="togglePerm('hareketler',true)" id="perm-hareketler" class="perm-chip px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500 transition">Hareketler</button>
+                            <button onclick="togglePerm('raporlar',true)" id="perm-raporlar" class="perm-chip px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-purple-500 transition">Raporlar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-gray-400 font-bold uppercase mb-3">Yönetici</div>
+                        <button onclick="togglePerm('admin',true)" id="perm-admin" class="perm-chip px-3 py-2 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-red-500 transition">👑 Admin Yetkisi (Tüm Yetkiler)</button>
+                    </div>
+                    <div class="hidden">
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-700 flex gap-3">
+                <button onclick="saveKullanici()" class="flex-1 bg-purple-600 p-3 rounded-lg font-bold hover:bg-purple-700">KAYDET</button>
+                <button id="km-delete-btn" onclick="deleteKullanici()" class="hidden bg-red-900/30 text-red-400 px-6 rounded-lg font-bold hover:bg-red-600 hover:text-white transition text-xs uppercase">SİL</button>
+                <button onclick="closeModal('kullanici-modal')" class="bg-gray-600 px-6 p-3 rounded-lg font-bold hover:bg-gray-500">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Destek Talepleri Sayfası -->
+    <section id="page-destek" class="page-content hidden absolute inset-0 z-[55] bg-[#0f172a] p-4 lg:p-8 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+            <h2 class="text-2xl font-bold uppercase tracking-widest text-indigo-400">Destek Talepleri</h2>
+            <div class="flex gap-2">
+                <button onclick="openDestekModal()" class="text-xs bg-indigo-600 px-4 py-2 rounded-lg font-bold hover:bg-indigo-700">+ YENİ TALEP</button>
+                <button onclick="menuAction('home')" class="text-xs bg-gray-600 px-4 py-2 rounded-lg font-bold hover:bg-gray-500">KAPAT</button>
+            </div>
+        </div>
+        <div id="destek-admin-bar" class="hidden mb-4 p-3 bg-indigo-900/20 border border-indigo-700 rounded-lg flex flex-wrap gap-3 items-center">
+            <span class="text-xs text-indigo-300 font-bold uppercase tracking-widest">👑 Yönetici Görünümü</span>
+            <select id="destek-filtre-kullanici" onchange="renderDestekList()" class="bg-gray-800 text-xs text-white p-2 rounded border border-gray-700 outline-none">
+                <option value="">Tüm Kullanıcılar</option>
+            </select>
+            <select id="destek-filtre-durum" onchange="renderDestekList()" class="bg-gray-800 text-xs text-white p-2 rounded border border-gray-700 outline-none">
+                <option value="">Tüm Durumlar</option>
+                <option value="gonderildi">Gönderildi</option>
+                <option value="inceleniyor">İnceleniyor</option>
+                <option value="onaylandi">Onaylandı</option>
+                <option value="yanitlandi">Yanıtlandı</option>
+                                <option value="reddedildi">Reddedildi</option>
+            </select>
+        </div>
+        <div id="destek-list" class="flex flex-col gap-4"></div>
+    </section>
+
+    <!-- Yeni Destek Talebi Modal -->
+    <div id="destek-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[65] p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-2xl border border-indigo-500 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-indigo-400">Yeni Destek Talebi</h3>
+                <button onclick="closeModal('destek-modal')" class="text-gray-400 hover:text-white text-2xl leading-none">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                <!-- Kategori seçimi -->
+                <div>
+                    <label class="text-xs text-gray-400 font-bold uppercase block mb-2">Talep Türü</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="setDestekKategori('itiraz')" id="kat-itiraz" class="destek-kat py-2 px-3 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-indigo-500 transition">⚠️ İtiraz</button>
+                        <button onclick="setDestekKategori('oneri')" id="kat-oneri" class="destek-kat py-2 px-3 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-indigo-500 transition">💡 Öneri</button>
+                        <button onclick="setDestekKategori('yardim')" id="kat-yardim" class="destek-kat py-2 px-3 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-indigo-500 transition">🙋 Yardım</button>
+                        <button onclick="setDestekKategori('diger')" id="kat-diger" class="destek-kat py-2 px-3 rounded-lg text-xs font-bold border border-gray-600 text-gray-400 bg-gray-700 hover:border-indigo-500 transition">📋 Diğer</button>
+                    </div>
+                </div>
+
+                <!-- İTİRAZ alanları -->
+                <div id="dt-panel-itiraz" class="hidden space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold uppercase block mb-1">İtiraz Tarihi <span class="text-gray-500">(seçmezseniz tüm işlemler listelenir)</span></label>
+                        <input type="date" id="dt-tarih" onchange="filterDestekHarcamalar()" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold uppercase block mb-1">İtiraz Edilen İşlem <span class="text-gray-500">(zorunlu değil)</span></label>
+                        <select id="dt-harcama" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500">
+                            <option value="">-- Tüm işlemler yükleniyor --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <textarea id="dt-aciklama-itiraz" placeholder="İtirazınızı belirtiniz..." rows="3" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500 resize-none placeholder-gray-600"></textarea>
+                    </div>
+                    <div>
+                        <input type="file" id="dt-foto-itiraz" accept="image/*" multiple class="hidden" onchange="previewDestekFoto('itiraz')">
+                        <button onclick="document.getElementById('dt-foto-itiraz').click()" class="bg-gray-700 border border-gray-600 hover:border-indigo-500 px-4 py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition">📷 Fotoğraf Ekle</button>
+                        <div id="dt-foto-preview-itiraz" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- ÖNERİ alanları -->
+                <div id="dt-panel-oneri" class="hidden space-y-4">
+                    <textarea id="dt-aciklama-oneri" placeholder="Önerinizi belirtiniz..." rows="4" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500 resize-none placeholder-gray-600"></textarea>
+                    <div>
+                        <input type="file" id="dt-foto-oneri" accept="image/*" multiple class="hidden" onchange="previewDestekFoto('oneri')">
+                        <button onclick="document.getElementById('dt-foto-oneri').click()" class="bg-gray-700 border border-gray-600 hover:border-indigo-500 px-4 py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition">📷 Fotoğraf Ekle</button>
+                        <div id="dt-foto-preview-oneri" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- YARDIM alanları -->
+                <div id="dt-panel-yardim" class="hidden space-y-4">
+                    <textarea id="dt-aciklama-yardim" placeholder="Yardım talebinizi belirtiniz..." rows="4" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500 resize-none placeholder-gray-600"></textarea>
+                    <div>
+                        <input type="file" id="dt-foto-yardim" accept="image/*" multiple class="hidden" onchange="previewDestekFoto('yardim')">
+                        <button onclick="document.getElementById('dt-foto-yardim').click()" class="bg-gray-700 border border-gray-600 hover:border-indigo-500 px-4 py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition">📷 Fotoğraf Ekle</button>
+                        <div id="dt-foto-preview-yardim" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>
+                </div>
+
+                <!-- DİĞER alanları -->
+                <div id="dt-panel-diger" class="hidden space-y-4">
+                    <textarea id="dt-aciklama-diger" placeholder="Destek talebi nedeninizi belirtiniz..." rows="4" class="w-full bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500 resize-none placeholder-gray-600"></textarea>
+                    <div>
+                        <input type="file" id="dt-foto-diger" accept="image/*" multiple class="hidden" onchange="previewDestekFoto('diger')">
+                        <button onclick="document.getElementById('dt-foto-diger').click()" class="bg-gray-700 border border-gray-600 hover:border-indigo-500 px-4 py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition">📷 Fotoğraf Ekle</button>
+                        <div id="dt-foto-preview-diger" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-700 flex gap-3">
+                <button onclick="saveDestekTalebi()" class="flex-1 bg-indigo-600 p-3 rounded-lg font-bold hover:bg-indigo-700">TALEP GÖNDER</button>
+                <button onclick="closeModal('destek-modal')" class="bg-gray-600 px-6 p-3 rounded-lg font-bold hover:bg-gray-500">İPTAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Destek Talebi Detay Modal -->
+    <div id="destek-detay-modal" class="hidden fixed inset-0 modal-bg flex items-center justify-center z-[70] p-4">
+        <div class="bg-gray-800 rounded-2xl w-full max-w-2xl border border-gray-700 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <div>
+                    <div id="dd-baslik" class="text-lg font-bold text-white"></div>
+                    <div id="dd-durum-badge" class="mt-1"></div>
+                </div>
+                <button onclick="closeModal('destek-detay-modal')" class="text-gray-400 hover:text-white text-2xl leading-none">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div><span class="text-gray-500 text-xs uppercase font-bold">Kullanıcı</span><div id="dd-kullanici" class="text-white mt-1 font-bold"></div></div>
+                    <div><span class="text-gray-500 text-xs uppercase font-bold">Tarih</span><div id="dd-tarih" class="text-white mt-1"></div></div>
+                    <div class="col-span-2"><span class="text-gray-500 text-xs uppercase font-bold">İtiraz Edilen İşlem</span><div id="dd-islem" class="text-indigo-300 mt-1 font-bold cursor-pointer hover:text-indigo-200 hover:underline" onclick="acilgiliHareket()" title="Fişi aç"></div></div>
+                    <div class="col-span-2"><span class="text-gray-500 text-xs uppercase font-bold">Açıklama</span><div id="dd-aciklama" class="text-gray-300 mt-1 leading-relaxed"></div></div>
+                </div>
+                <div id="dd-foto-wrap">
+                    <div class="text-xs text-gray-500 uppercase font-bold mb-2">Fotoğraflar</div>
+                    <div id="dd-fotolar" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-500 uppercase font-bold mb-3">Yanıtlar</div>
+                    <div id="dd-yanitlar" class="space-y-3 mb-4"></div>
+                    <div class="space-y-2">
+                        <div class="flex gap-2">
+                            <input type="text" id="dd-yeni-yanit" placeholder="Yanıt yazın..." class="flex-1 bg-gray-700 p-3 rounded-lg border border-gray-600 text-white outline-none focus:border-indigo-500 text-sm">
+                            <button onclick="addDestekYanit()" class="bg-indigo-600 px-4 rounded-lg font-bold hover:bg-indigo-700 text-sm">Gönder</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="file" id="dd-yanit-foto" accept="image/*" multiple class="hidden" onchange="previewYanitFoto()">
+                            <button onclick="document.getElementById('dd-yanit-foto').click()" class="text-xs bg-gray-700 border border-gray-600 hover:border-indigo-500 px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition">📷 Fotoğraf</button>
+                            <div id="dd-yanit-foto-preview" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="dd-admin-actions" class="hidden border-t border-gray-700 pt-4">
+                    <div class="text-xs text-gray-500 uppercase font-bold mb-3">Yönetici İşlemleri</div>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="setDestekDurum('gonderildi')" class="bg-blue-600/20 text-blue-300 border border-blue-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white transition">GÖNDERİLDİ</button>
+                        <button onclick="setDestekDurum('inceleniyor')" class="bg-yellow-600/20 text-yellow-300 border border-yellow-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-yellow-600 hover:text-white transition">İNCELENİYOR</button>
+                        <button onclick="setDestekDurum('yanitlandi')" class="bg-purple-600/20 text-purple-300 border border-purple-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-purple-600 hover:text-white transition">YANITLANDI</button>
+                        <button onclick="setDestekDurum('onaylandi')" class="bg-green-600/20 text-green-300 border border-green-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-green-600 hover:text-white transition">ONAYLA</button>
+                        <button onclick="setDestekDurum('reddedildi')" class="bg-red-600/20 text-red-300 border border-red-600 px-4 py-2 rounded-lg text-xs font-bold hover:bg-red-600 hover:text-white transition">REDDET</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
